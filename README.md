@@ -6,7 +6,7 @@
 
 17 December 2026 · AI and planning
 
-An agent gets 99% of its decisions right. Can it finish a 100-step task? Try two interactive experiments on search, learned heuristics and recovery.
+Why do model builders keep collecting specialized training data? They may be betting that a general learning algorithm can reach broad competence by acquiring domain-specific heuristics and policies, one field at a time.
 
 ### [From Pixels to Play](https://andrewchan2022.github.io/rendering-prompts/)
 
