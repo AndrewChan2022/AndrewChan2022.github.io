@@ -1,0 +1,415 @@
+:root {
+    --paper: #faf9f5;
+    --ink: #17233d;
+    --blue: #2149ca;
+    --rule: #d2d7e2;
+    --dim: #505f79;
+    font: 18px/1.68 "Segoe UI", system-ui, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    scroll-padding-top: 2rem;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    width: min(90%, 1130px);
+    margin: auto;
+}
+
+a {
+    color: var(--blue);
+    text-underline-offset: .18em;
+    text-decoration-thickness: 1px;
+}
+
+a:hover {
+    text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+    outline: 3px solid #ce561e;
+    outline-offset: 4px;
+}
+
+.mast, .controls label, .results div, .math div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.mast {
+    padding: 1.1rem 0;
+    font-size: 15px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--dim);
+}
+
+.mast a {
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.hero {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    align-items: center;
+    gap: 2%;
+    margin: 3rem auto 2rem;
+}
+
+.hero img {
+    width: 100%;
+    height: auto;
+}
+
+.label, time, nav, .note, .comparison span, .math span {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--dim);
+}
+
+.label, time, nav a::before {
+    font-family: Consolas, "Courier New", monospace;
+}
+
+.label {
+    display: block;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    color: var(--blue);
+    margin: 0 0 .7rem;
+}
+
+h1, h2, .lead, .closing, figcaption {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    text-wrap: balance;
+}
+
+h1 {
+    font-size: clamp(40px, 5.75vw, 71px);
+    line-height: 1.02;
+    letter-spacing: -.052em;
+    margin: 0;
+}
+
+h1 em, .lead strong {
+    color: var(--blue);
+}
+
+h1 em {
+    display: block;
+}
+
+.lead {
+    line-height: 1.38;
+    font-size: clamp(23px, 2.5vw, 31px);
+    margin: 0;
+    padding: 1.5rem 0;
+    border-block: 1px solid var(--rule);
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 710px);
+    gap: 7%;
+    margin: 3rem 0;
+    align-items: start;
+}
+
+nav {
+    position: sticky;
+    top: 2rem;
+    counter-reset: section;
+}
+
+nav a {
+    display: flex;
+    align-items: baseline;
+    gap: .8em;
+    color: var(--dim);
+    text-decoration: none;
+    padding: .75em 0;
+    border-top: 1px solid var(--rule);
+}
+
+nav a::before {
+    counter-increment: section;
+    content: counter(section, decimal-leading-zero);
+    font-size: 13px;
+    color: var(--blue);
+}
+
+nav a:hover, nav a:focus-visible, .terms dt span {
+    color: var(--blue);
+}
+
+section + section {
+    border-top: 1px solid var(--rule);
+    padding-top: 2.3rem;
+    margin-top: 2.3rem;
+}
+
+h2 {
+    font-size: clamp(32px, 3.75vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -.035em;
+    margin: 0 0 1.3rem;
+}
+
+h3 {
+    font-size: 1.25rem;
+    margin: 1.8em 0 .6em;
+}
+
+p {
+    margin: 0 0 1.1rem;
+}
+
+ul {
+    padding-left: 1.3rem;
+}
+
+li {
+    padding: 0 0 .7em .25em;
+}
+
+li::marker {
+    color: var(--blue);
+}
+
+sup, sub {
+    font-size: .68em;
+    line-height: 0;
+}
+
+var, .terms dt span {
+    font-family: Georgia, serif;
+}
+
+.terms {
+    display: grid;
+    grid-template-columns: 30% 1fr;
+    margin: 1.6rem 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: .94rem;
+    line-height: 1.5;
+}
+
+.terms dt, .terms dd {
+    border-top: 1px solid var(--rule);
+    margin: 0;
+    padding: .8rem .4rem .8rem 0;
+}
+
+.terms dt {
+    font-weight: 650;
+}
+
+.terms dt span {
+    display: block;
+    font-weight: 400;
+    font-style: italic;
+}
+
+figure, .math {
+    margin: 1.8rem 0;
+    padding: clamp(18px, 4vw, 34px);
+    background: #edf1fc;
+    border-radius: 6px;
+}
+
+figcaption {
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.2;
+    letter-spacing: -.025em;
+    margin-bottom: 1.2rem;
+}
+
+.controls, .results {
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+.controls output {
+    color: var(--blue);
+    font-weight: 700;
+}
+
+input[type=range] {
+    display: block;
+    margin: .15rem 0 .7rem;
+    accent-color: var(--blue);
+    cursor: pointer;
+    width: 100%;
+    height: 28px;
+}
+
+.comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.comparison, .results {
+    padding-top: 1rem;
+    margin: 1.2rem 0 1rem;
+    border-top: 1px solid #bdc9e6;
+}
+
+.comparison b {
+    display: block;
+    font: 600 clamp(17px, 2.5vw, 29px)/1.6 Consolas, monospace;
+    letter-spacing: -.04em;
+}
+
+.comparison b span {
+    font: inherit;
+    color: inherit;
+}
+
+.comparison div:last-child b, #retry {
+    color: var(--blue);
+}
+
+.note {
+    margin: .5rem 0 0;
+}
+
+.track {
+    background: #d4ddf0;
+    margin: .35rem 0 .8rem;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.track span {
+    height: 12px;
+    background: #ce561e;
+}
+
+#retry-bar {
+    background: var(--blue);
+}
+
+.math {
+    padding-block: .8rem;
+}
+
+.math div {
+    flex-wrap: wrap;
+    gap: .2em 1em;
+    padding: .6em 0;
+}
+
+.math div + div {
+    border-top: 1px solid #bdc9e6;
+}
+
+.math var {
+    font-size: 1.1em;
+}
+
+.math div:last-child var {
+    color: var(--blue);
+    font-size: 1.45em;
+}
+
+.closing {
+    color: var(--blue);
+    font-size: clamp(24px, 3vw, 32px);
+    line-height: 1.38;
+    margin: 2rem 0 0;
+}
+
+footer.mast {
+    border-top: 1px solid var(--rule);
+    border-bottom: 0;
+}
+
+@media (max-width: 940px) {
+    .layout {
+        display: block;
+        max-width: 710px;
+        margin: 2rem auto;
+    }
+
+    nav {
+        display: none;
+    }
+
+    .hero {
+        margin-top: 2rem;
+    }
+}
+
+@media (max-width: 700px) {
+    :root {
+        font-size: 17px;
+    }
+
+    .hero {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        margin-bottom: 1rem;
+    }
+
+    .hero img {
+        margin: auto;
+        width: min(90%, 400px);
+    }
+
+    h1 {
+        font-size: clamp(36px, 11.6vw, 65px);
+    }
+
+    .terms {
+        display: block;
+    }
+
+    .terms dt {
+        padding-bottom: .25em;
+    }
+
+    .terms dt span {
+        display: inline;
+        padding-left: .5em;
+    }
+
+    .terms dd {
+        border: none;
+        padding-top: 0;
+    }
+}
+
+@media (max-width: 430px) {
+    .comparison {
+        grid-template-columns: 1fr;
+        gap: .35em;
+    }
+
+    .comparison div {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+    }
+}
+
+@media print {
+    .layout {
+        display: block;
+    }
+
+    nav, .controls, footer {
+        display: none;
+    }
+
+    .math, figure {
+        break-inside: avoid;
+    }
+}

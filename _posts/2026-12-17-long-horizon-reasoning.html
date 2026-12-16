@@ -1,0 +1,171 @@
+---
+layout: none
+title: "Have LLM Companies Given Up on Long-Horizon Reasoning?"
+date: 2026-12-17 00:00:00 +0800
+permalink: /long-horizon-reasoning/
+description: "Why long-horizon reasoning breaks down, how learned heuristics guide search, and when an AI agent should backtrack. Two interactive experiments show the stakes."
+---
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page.title | escape }}</title>
+    <meta name="description" content="{{ page.description | escape }}">
+    <meta property="og:title" content="{{ page.title | escape }}">
+    <meta property="og:description" content="{{ page.description | escape }}">
+    <meta property="og:type" content="article">
+    <link rel="stylesheet" href="/assets/search/essay.css">
+    <script defer src="/assets/search/experiments.js"></script>
+</head>
+<body id="top">
+    <header class="mast">
+        <a href="/">← Blog</a>
+        <time datetime="2026-12-17">17 December 2026</time>
+    </header>
+    <main>
+        <article>
+            <header class="hero">
+                <div>
+                    <p class="label">Essay / AI &amp; planning</p>
+                    <h1>Have LLM Companies Given Up on <em>Long-Horizon Reasoning?</em></h1>
+                </div>
+                <img src="/assets/search/branches.svg" width="520" height="380" alt="A path through a branching search tree turns back at a dead end and takes another branch to the goal.">
+            </header>
+            <p class="lead"><strong>I doubt it.</strong> What looks like a retreat from general reasoning may be a decision to stop waiting for a single model to solve the whole problem.</p>
+            <div class="layout">
+                <nav aria-label="Article sections">
+                    <a href="#industry">What changed?</a>
+                    <a href="#trap">The planning trap</a>
+                    <a href="#search">The cost of search</a>
+                    <a href="#guidance">What experience teaches</a>
+                    <a href="#evidence">What the evidence says</a>
+                    <a href="#learning">Learning to rank moves</a>
+                    <a href="#recovery">The value of a retry</a>
+                    <a href="#test">The test that matters</a>
+                </nav>
+                <div class="prose">
+                    <section id="industry">
+                        <h2>What changed?</h2>
+                        <p>Suppose a language model gets each decision right 99% of the time. Give it 100 independent decisions and no second chances, and its odds of finishing drop to <a href="#recovery">36.6%</a>. If you were building a product around that model, would you wait for the next training run or give it a way to catch a mistake?</p>
+                        <p>Look at what two labs have published. <a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents">One engineering team</a> describes having coding agents work on one feature at a time, record progress between sessions and test the result through a browser. <a href="https://openai.com/index/harness-engineering/">Another team</a> put working knowledge in the repository and built automated checks into the development environment.</p>
+                        <p>Both approaches move some of the work of remembering, deciding and verifying outside the model. Neither report reveals what the labs have stopped researching. But they raise a more interesting question. <strong>When an agent finishes a week of work, how much of its apparent intelligence came from the model, and how much came from the system around it?</strong></p>
+                    </section>
+                    <section id="trap">
+                        <h2>The planning trap</h2>
+                        <p>Imagine a puzzle with two locked gates in a row and one brass key. You can see the exit beyond the first gate to the east. You spend the key, walk through, and discover the second gate. The spare key is in the west courtyard. The first gate has closed behind you.</p>
+                        <p>Every move was legal. Every move brought you closer to the exit. You lost when you spent the key.</p>
+                        <p>A language model can write a perfectly plausible sequence of turns through this maze. The interesting question is whether it can recognize the moment when distance to the exit becomes a bad guide. A useful planner tracks which keys remain, checks what each gate consumes, and keeps the western route available until it knows the eastern one works.</p>
+                        <p><strong>Give the model a smaller, harder job. Ask it which possibility deserves the next minute of computation and what observation would change its mind.</strong> Let a search algorithm keep the alternatives, and let a separate check decide whether the plan works.</p>
+                        <p>That is a practical bet about long-horizon reasoning. We can build agents that solve harder problems by teaching them to search a particular domain well, even while the question of general reasoning remains open.</p>
+                    </section>
+                    <section id="search">
+                        <h2>How expensive is a bad guess?</h2>
+                        <p>Suppose every state offers <var>b</var> choices and a complete plan takes <var>d</var> decisions. A full tree has <var>b</var><sup><var>d</var></sup> paths of that length. With ten choices per step, adding just one decision multiplies the number of paths by ten.</p>
+                        <figure id="branching">
+                            <figcaption><span class="label">Experiment 01</span>How many paths survive?</figcaption>
+                            <div class="controls" hidden>
+                                <label for="depth">Decisions <output for="depth" id="depth-value">20</output></label>
+                                <input type="range" id="depth" min="1" max="30" value="20">
+                                <label for="width">Choices kept per step <output for="width" id="width-value">2</output></label>
+                                <input type="range" id="width" min="1" max="10" value="2">
+                            </div>
+                            <div class="comparison">
+                                <div><span>All 10 choices</span><b id="full">10<sup>20</sup></b></div>
+                                <div><span>Kept for search</span><b id="kept">1,048,576</b></div>
+                            </div>
+                            <p class="note" id="search-summary" aria-live="polite">At 20 decisions, the full tree has about 95 trillion times as many paths.</p>
+                        </figure>
+                        <p>There is a catch. If the two highest-ranked choices both lead east, this impressive reduction has just eliminated the solution. <strong>Ranking a branch and discarding it are different decisions.</strong> A planner can explore a promising route first and still keep a lower-ranked route in reserve.</p>
+                        <p>The experiment counts paths in an idealized tree. Real searches can revisit the same state, encounter dead ends early or spend more time computing the ranking than they save. The worst case can still grow exponentially. Measure elapsed time and valid solutions alongside the number of states explored.</p>
+                    </section>
+                    <section id="guidance">
+                        <h2>What experience teaches</h2>
+                        <p>A novice represents a maze as a map. An experienced player adds an inventory. Two positions with identical coordinates can have radically different futures if only one player still has a key. A better description of the state can change the entire search.</p>
+                        <p>Once the state captures what matters, experience can help answer six distinct questions.</p>
+                        <dl class="terms">
+                            <dt>World model <span>P(s′ | s, a)</span></dt>
+                            <dd>What changes if I open this gate? The key disappears and the route behind me closes.</dd>
+                            <dt>Heuristic <span>h(s, g)</span></dt>
+                            <dd>How much work remains before I reach the goal? Include the detour to get a spare key.</dd>
+                            <dt>Policy <span>π(a | s, g)</span></dt>
+                            <dd>Which move should I try first? Prioritize the west courtyard while there is still a choice.</dd>
+                            <dt>Value <span>V<sup>π</sup>(s)</span></dt>
+                            <dd>How well can I expect to do from here if I follow my current strategy?</dd>
+                            <dt>Action value <span>Q<sup>π</sup>(s, a)</span></dt>
+                            <dd>What return should I expect if I spend the key now and then follow that strategy?</dd>
+                            <dt>Decomposition</dt>
+                            <dd>Which smaller goals make the task easier? Secure the keys, cross the gates, then find the exit.</dd>
+                        </dl>
+                        <p>These functions can live in different places. A rule can encode how a lock works. A simulator can check a move. A model can suggest a subgoal. A library of solved puzzles can supply a useful first guess. Training a larger model is only one way to improve the system.</p>
+                    </section>
+                    <section id="evidence">
+                        <h2>What the evidence says</h2>
+                        <p>A model that generates a familiar plan might be recalling a useful pattern. To find out what transfers, change the problem while keeping the scoring rules precise. A <a href="https://arxiv.org/abs/2206.10498">planning benchmark published in 2023</a> used controlled tasks to separate those capabilities. The models evaluated struggled with several tasks, including generating valid plans. Those results describe the models tested at the time.</p>
+                        <p>A different experiment changes the model’s assignment. In a <a href="https://arxiv.org/abs/2503.18809">2025 study of classical planning</a>, a language model wrote several short programs for scoring states. Researchers ran each one inside a search algorithm on training problems, then used the strongest candidate on unseen problems. The resulting planner solved more test instances than the general-purpose baselines in that study.</p>
+                        <p><a href="https://arxiv.org/abs/2501.18784">Related experiments</a> supplied a program that lists legal next states, a starting state and a goal test. That division of labor matters. A generated scoring function can be wrong about which way to turn while the planner still enforces the rules of the maze.</p>
+                        <p>How far can that scoring function travel? A <a href="https://arxiv.org/abs/2605.29649">2026 study of evolving heuristics</a> evaluated candidate programs for both speed and usefulness. Its best candidate beat the strongest baseline on the number of tasks solved in previously unseen domains. That is evidence for transfer within the tested setting. It leaves open how well the approach handles a new representation or an unfamiliar kind of constraint.</p>
+                        <h3>Read industry signals carefully</h3>
+                        <p>Specialized tools, expert demonstrations and execution environments are valuable to model builders for several reasons. They provide direct feedback, make software useful to customers, and can teach a system facts missing from its text training. A robot can read a description of a slipping object. A tactile sensor can tell it when the object actually starts to slip.</p>
+                        <p>Investment in a particular field tells us little about whether anyone has abandoned general reasoning research. The stronger claim worth testing is that a general model can gain substantial competence from access to a field’s tools, examples and checks. A team deciding what to build should ask which of those assets would still matter if the base model improved tomorrow.</p>
+                    </section>
+                    <section id="learning">
+                        <h2>How a reward becomes a search heuristic</h2>
+                        <p>Give every move a cost of one. From the west courtyard, suppose the shortest legal route to the exit takes seven moves. The optimal remaining cost is seven. Now pay a reward of minus one for each move. The best possible return from that same courtyard is minus seven.</p>
+                        <p>The sign change is the whole argument. Take a deterministic problem where each action has a positive cost <var>c</var>, the goal is reachable, and the episode ends at the goal with zero terminal cost. Compare policies that reach it. Set the reward to the negative of the cost, with no discounting.</p>
+                        <div class="math" aria-label="The optimal cost to go equals the negative of the optimal value.">
+                            <div><span>Minimum cost</span><var>h<sup>*</sup>(s) = min<sub>π</sub> ∑<sub>t</sub> c(s<sub>t</sub>, a<sub>t</sub>)</var></div>
+                            <div><span>Maximum return</span><var>V<sup>*</sup>(s) = max<sub>π</sub> ∑<sub>t</sub> −c(s<sub>t</sub>, a<sub>t</sub>)</var></div>
+                            <div><span>Same route</span><var>h<sup>*</sup>(s) = −V<sup>*</sup>(s)</var></div>
+                        </div>
+                        <p>Each sum runs from the first action through the last action before reaching the goal. Change the reward or discount future costs, and the ranking of routes can change too.</p>
+                        <p>Reinforcement learning can estimate that value from experience. The distinction between an estimate and a guarantee matters. If the true cost is seven and the learned estimate is nine, the heuristic overestimates. An optimality argument for A* that requires an admissible heuristic no longer applies. One practical option is to use a proven lower bound as the primary score and the learned estimate to break ties.</p>
+                        <h3>Where the guidance comes from</h3>
+                        <p>In a <a href="https://arxiv.org/abs/1712.01815">self-play study across chess, shogi and Go</a>, a learned policy suggested promising moves and a learned value estimated the outlook from a position. Monte Carlo tree search used both. The learning procedure worked across games, while each game supplied its own rules and experience.</p>
+                        <p>The best starting point depends on what you already have.</p>
+                        <ul>
+                            <li><strong>Known rules.</strong> Encode an invariant directly when you can prove it. A locked gate requires a key.</li>
+                            <li><strong>Solved cases.</strong> Retrieve a similar route or train on expert actions. Check that the new map has the same doors and costs before reusing a decision.</li>
+                            <li><strong>Labeled states.</strong> Fit a supervised estimate of remaining cost. Include failures so that dead ends are represented.</li>
+                            <li><strong>A simulator and a score.</strong> Reinforcement learning can improve a policy through trial and feedback. Evolutionary search can compare complete scoring programs by running them on held-out validation tasks.</li>
+                        </ul>
+                        <p>For a language agent, the state can include the task, observations and tool results. An action might be a tool call, a request for a check or a decision to revise a subgoal. Training on complete attempts can teach the model when a cheap test is worth more than another page of reasoning. The reward has to reflect that choice. Paying only for short answers can make skipping a check look attractive.</p>
+                    </section>
+                    <section id="recovery">
+                        <h2>The value of a second chance</h2>
+                        <p>Return to the agent with 99% accuracy. If every step must succeed, the chance of finishing <var>n</var> independent steps at constant per-step accuracy <var>p</var> is <var>p</var><sup><var>n</var></sup>. A hundred steps give 0.99<sup>100</sup> ≈ 0.366.</p>
+                        <p>Now give the agent a perfect check after each step and one independent retry whenever it fails. Losing a step requires two consecutive failures. The per-step success probability rises to 1 − (1 − <var>p</var>)<sup>2</sup>.</p>
+                        <figure id="reliability">
+                            <figcaption><span class="label">Experiment 02</span>Can the agent finish?</figcaption>
+                            <div class="controls" hidden>
+                                <label for="steps">Required steps <output id="steps-value" for="steps">100</output></label>
+                                <input id="steps" type="range" min="1" max="200" value="100">
+                                <label for="accuracy">Per-step success <output id="accuracy-value" for="accuracy">99.0%</output></label>
+                                <input id="accuracy" type="range" min="90" max="100" step="0.1" value="99">
+                            </div>
+                            <div class="results" aria-live="polite">
+                                <div>One attempt <b id="once">36.6%</b></div>
+                                <div class="track"><span id="once-bar" style="width: 36.6%"></span></div>
+                                <div>One verified retry <b id="retry">99.0%</b></div>
+                                <div class="track"><span id="retry-bar" style="width: 99%"></span></div>
+                            </div>
+                            <p class="note">Both experiments are mathematical illustrations. They use hypothetical probabilities and branching factors.</p>
+                        </figure>
+                        <p>In the maze, the retry might be impossible. A check that reports a missing key after the gate shuts has arrived too late. Run the check on a simulated move before committing. If the predicted inventory is empty and the next gate requires a key, return to the junction and try west.</p>
+                        <p>Real failures are often correlated. If the map omits the second lock, a second attempt with the same map may repeat the first mistake. A useful failure report changes the next decision. Update the map, obtain another observation or choose a different route.</p>
+                    </section>
+                    <section id="test">
+                        <h2>The test that matters</h2>
+                        <p>Take a model and give it three ways to solve the same set of unfamiliar puzzles. Ask for a complete route in one pass. Then let the model rank moves for a planner. Finally, add a check before every irreversible move and allow backtracking. Give all three the same rules, observations and time budget.</p>
+                        <p>Score each run with an independent replay of the proposed route. Record how often the agent reaches the exit, how much time it spends, and how many failures it catches before committing. Count the cost of generating and testing a heuristic separately so a one-off task and a thousand repeated tasks can be compared fairly.</p>
+                        <p>Then change the rules. Make a key reusable, move the exit, or let a gate open from only one side. A strategy that always goes west should fail. A strategy that tracks what each move consumes has a chance to transfer.</p>
+                        <p>That is why I doubt the industry has given up on long-horizon reasoning. What I would give up is the idea that a longer uninterrupted answer proves an agent can handle a longer task.</p>
+                        <p class="closing">The most revealing moment in a long plan is the first wrong turn. Can the agent recognize it while there is still a way back?</p>
+                    </section>
+                </div>
+            </div>
+        </article>
+    </main>
+    <footer class="mast"><a href="/">← All posts</a><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
