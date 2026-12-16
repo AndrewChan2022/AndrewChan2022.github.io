@@ -1,0 +1,109 @@
+---
+layout: none
+title: "From Pixels to Play — 20 Prompt Cards for Rendering and Game Development"
+permalink: /rendering-prompts/
+description: "Explore 20 bilingual game development cards and try a lakeside scene prompt for each, from lighting and materials to physics, sound and profiling."
+---
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page.title | escape }} · AndrewChan</title>
+    <meta name="description" content="{{ page.description | escape }}">
+    <meta property="og:title" content="{{ page.title | escape }}">
+    <meta property="og:description" content="{{ page.description | escape }}">
+    <meta property="og:type" content="article">
+    <link rel="canonical" href="{{ page.url | absolute_url }}">
+    <link rel="stylesheet" href="/assets/rendering/guide.css">
+    <script src="/assets/rendering/guide.js" defer></script>
+</head>
+<body id="top">
+    <header class="mast">
+        <a href="/" class="home">AndrewChan</a>
+        <time datetime="2026-12-16">16 Dec 2026</time>
+    </header>
+    <main>
+        <article>
+            <header class="hero">
+                <div>
+                    <p class="label">Field guide · EN / 中文</p>
+                    <h1>From Pixels <i>to Play</i></h1>
+                    <p class="deck"><a href="#collection">20 prompt cards</a> for rendering and game development</p>
+                </div>
+                <img src="/assets/rendering/lake.svg" alt="A small boat on a lake below wireframe mountains and a setting sun" width="540" height="290">
+            </header>
+            <div class="intro">
+                <p>A lantern glows on a pier. You turn the camera, and its reflection vanishes. What would you ask an AI assistant? Try naming the technique, the camera move and the failure in one question.</p>
+                <blockquote>“Why does the lantern disappear from <a href="#card-04">screen space reflections</a> when it leaves the frame, and how could a reflection probe fill the gap?”</blockquote>
+                <p>The <a href="https://x.com/Jackie1101081/status/2132467133305196853">original cards by @Jackie1101081</a> pair Chinese and English game development terms. I’ve added a searchable index and a prompt for each card, all set on the same lake. Pick a card to try one.</p>
+            </div>
+            <section aria-label="Card gallery" id="collection">
+                <div class="tools" hidden>
+                    <label class="search">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7"></circle>
+                            <path d="M15 15L22 22"></path>
+                        </svg>
+                        <input id="search" type="search" aria-label="Find a card in English or Chinese" placeholder="Search terms in English or 中文">
+                    </label>
+                    <span id="count" role="status">20 cards</span>
+                    <div class="switch" aria-label="View" role="group">
+                        <button id="images" aria-pressed="true">Cards</button>
+                        <button id="keywords" aria-pressed="false">Keywords</button>
+                    </div>
+                </div>
+                <p id="empty" hidden>No matching cards. <button class="link" id="clear">Clear search</button></p>
+                <div class="grid">
+                    {% for card in site.data.rendering_cards %}
+                    {% assign num = forloop.index | prepend: '0' | slice: -2, 2 %}
+                    <section class="card" id="card-{{ num }}">
+                        <a class="open" href="https://pbs.twimg.com/media/{{ card.photo }}?format=jpg&amp;name=orig" aria-label="View card {{ num }} and prompt for {{ card.title | escape }}">
+                            <h2><span class="num">{{ num }}</span>{{ card.title | escape }}</h2>
+                            <img class="poster" src="https://pbs.twimg.com/media/{{ card.photo }}?format=jpg&amp;name=medium" alt="{{ card.zh }} · {{ card.title | escape }}" width="418" height="1200" loading="lazy" referrerpolicy="no-referrer">
+                        </a>
+                        <div class="notes">
+                            <h3 lang="zh-Hans">{{ card.zh }}</h3>
+                            <ol>
+                                {% for term in card.terms %}
+                                <li>{{ term | escape }}</li>
+                                {% endfor %}
+                            </ol>
+                            <h4 class="label">Try this prompt</h4>
+                            <p class="prompt">{{ card.prompt | escape }}</p>
+                        </div>
+                        <a class="source" href="https://x.com/Jackie1101081/status/2132467133305196853/photo/{{ forloop.index }}">Original on X ↗</a>
+                    </section>
+                    {% endfor %}
+                </div>
+            </section>
+            <footer>
+                <p>Cards by <a href="https://x.com/Jackie1101081/status/2132467133305196853">@Jackie1101081</a> · Examples by AndrewChan</p>
+                <a href="#top">Back to top ↑</a>
+            </footer>
+        </article>
+    </main>
+    <dialog aria-labelledby="viewer-title">
+        <div class="viewer-bar">
+            <button id="prev" aria-label="Previous card">←</button>
+            <span id="position"></span>
+            <button id="next" aria-label="Next card">→</button>
+            <button id="close" aria-label="Close viewer" autofocus>×</button>
+        </div>
+        <div class="viewer">
+            <a class="art" target="_blank" rel="noopener noreferrer" aria-label="Open full resolution image in a new tab">
+                <img alt="" referrerpolicy="no-referrer">
+            </a>
+            <div class="detail">
+                <h2 id="viewer-title"></h2>
+                <div id="text"></div>
+                <div class="actions">
+                    <button id="copy">Copy prompt</button>
+                    <a class="source">Original on X ↗</a>
+                </div>
+                <span role="status" id="message"></span>
+            </div>
+        </div>
+    </dialog>
+</body>
+</html>
