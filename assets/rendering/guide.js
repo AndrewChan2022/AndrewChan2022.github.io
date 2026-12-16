@@ -9,6 +9,9 @@ const keywords = document.querySelector("#keywords");
 const art = viewer.querySelector(".art");
 const picture = art.querySelector("img");
 const feedback = viewer.querySelector("#message");
+const language = document.querySelector("#language");
+const edition = viewer.querySelector(".edition");
+let chinese = false;
 let matches = cards;
 let current = null;
 
@@ -37,24 +40,61 @@ function setKeywords(enabled)
     document.querySelector("#collection").scrollIntoView();
 }
 
+function switchLanguage()
+{
+    chinese = !chinese;
+    document.documentElement.classList.toggle("chinese", chinese);
+    language.title = chinese ? "Switch to English-first cards" : "Switch to Chinese-first cards";
+    language.setAttribute("aria-label", language.title);
+    for (const card of cards)
+    {
+        const poster = card.querySelector(".poster");
+        if (chinese && !poster.hasAttribute("src"))
+        {
+            poster.src = poster.dataset.src;
+        }
+    }
+    if (viewer.open)
+    {
+        showCard(current);
+    }
+}
+
+function setZoom(zoomed)
+{
+    edition.setAttribute("aria-pressed", String(zoomed));
+    edition.setAttribute("aria-label", zoomed ? "Show card and prompt" : "Enlarge card");
+    viewer.scrollTop = 0;
+}
+
 function showCard(card)
 {
     current = card;
     const poster = card.querySelector(".poster");
     const number = card.querySelector(".num").textContent;
-    viewer.querySelector("#viewer-title").textContent = card.querySelector("h2").lastChild.textContent;
+    const title = card.querySelector(chinese ? "h2 .zh-title" : "h2 .en-title");
+    viewer.querySelector("#viewer-title").textContent = title.textContent;
+    viewer.querySelector("#viewer-title").lang = title.lang;
     viewer.querySelector("#position").textContent = "Card " + number + " / 20";
     viewer.querySelector("#text").replaceChildren(card.querySelector(".notes").cloneNode(true));
     viewer.querySelector(".source").href = card.querySelector(".source").href;
     viewer.querySelector("#prev").disabled = matches.length === 1;
     viewer.querySelector("#next").disabled = matches.length === 1;
-    art.href = card.querySelector(".open").href;
-    art.hidden = false;
-    picture.alt = poster.alt;
-    picture.src = poster.src.replace("name=medium", "name=large");
+    setZoom(false);
+    edition.replaceChildren(card.querySelector(".sheet").cloneNode(true));
+    viewer.classList.remove("failed");
+    if (chinese)
+    {
+        art.href = card.querySelector(".open").href;
+        picture.alt = poster.alt;
+        art.style.background = 'center / cover url("' + poster.dataset.src + '")';
+        picture.src = poster.dataset.src.replace("name=medium", "name=large");
+    }
+    viewer.querySelector("#copy").textContent = chinese ? "复制提示词" : "Copy prompt";
     feedback.textContent = "";
     if (!viewer.open)
     {
+        viewer.querySelector("#close").before(language);
         viewer.showModal();
     }
     viewer.scrollTop = 0;
@@ -68,11 +108,11 @@ function step(delta)
 
 async function copyPrompt()
 {
-    const prompt = viewer.querySelector(".prompt");
+    const prompt = viewer.querySelector(chinese ? ".example[lang=zh-Hans] .prompt" : ".example[lang=en] .prompt");
     try
     {
         await navigator.clipboard.writeText(prompt.textContent);
-        feedback.textContent = "Prompt copied.";
+        feedback.textContent = chinese ? "提示词已复制。" : "Prompt copied.";
     }
     catch
     {
@@ -88,10 +128,6 @@ for (const card of cards)
     {
         card.classList.add("failed");
     });
-    if (poster.complete && !poster.naturalWidth)
-    {
-        card.classList.add("failed");
-    }
     card.querySelector(".open").addEventListener("click", function (event)
     {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
@@ -111,7 +147,7 @@ picture.addEventListener("error", function ()
     }
     else
     {
-        art.hidden = true;
+        viewer.classList.add("failed");
     }
 });
 
@@ -123,6 +159,23 @@ document.querySelector("blockquote a").addEventListener("click", function (event
     showCard(document.querySelector("#card-04"));
 });
 
+language.addEventListener("click", switchLanguage);
+viewer.addEventListener("close", function ()
+{
+    document.querySelector(".tools .switch").before(language);
+});
+edition.addEventListener("click", function ()
+{
+    setZoom(edition.getAttribute("aria-pressed") !== "true");
+});
+edition.addEventListener("keydown", function (event)
+{
+    if (event.key === "Enter" || event.key === " ")
+    {
+        event.preventDefault();
+        edition.click();
+    }
+});
 input.addEventListener("input", filterCards);
 document.querySelector("#clear").addEventListener("click", function ()
 {

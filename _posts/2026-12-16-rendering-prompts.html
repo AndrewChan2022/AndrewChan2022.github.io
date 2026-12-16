@@ -15,8 +15,8 @@ description: "Explore 20 bilingual game development cards and try a lakeside sce
     <meta property="og:description" content="{{ page.description | escape }}">
     <meta property="og:type" content="article">
     <link rel="canonical" href="{{ page.url | absolute_url }}">
-    <link rel="stylesheet" href="/assets/rendering/guide.css">
-    <script src="/assets/rendering/guide.js" defer></script>
+    <link rel="stylesheet" href="/assets/rendering/guide.css?v=2">
+    <script src="/assets/rendering/guide.js?v=2" defer></script>
 </head>
 <body id="top">
     <header class="mast">
@@ -36,7 +36,7 @@ description: "Explore 20 bilingual game development cards and try a lakeside sce
             <div class="intro">
                 <p>A lantern glows on a pier. You turn the camera, and its reflection vanishes. What would you ask an AI assistant? Try naming the technique, the camera move and the failure in one question.</p>
                 <blockquote>“Why does the lantern disappear from <a href="#card-04">screen space reflections</a> when it leaves the frame, and how could a reflection probe fill the gap?”</blockquote>
-                <p>The <a href="https://x.com/Jackie1101081/status/2132467133305196853">original cards by @Jackie1101081</a> pair Chinese and English game development terms. I’ve added a searchable index and a prompt for each card, all set on the same lake. Pick a card to try one.</p>
+                <p>The <a href="https://x.com/Jackie1101081/status/2132467133305196853">original cards by @Jackie1101081</a> pair Chinese and English game development terms. Start with the English edition or switch to the original Chinese posters. Open any card to copy a prompt set on the same lake.</p>
             </div>
             <section aria-label="Card gallery" id="collection">
                 <div class="tools" hidden>
@@ -48,6 +48,9 @@ description: "Explore 20 bilingual game development cards and try a lakeside sce
                         <input id="search" type="search" aria-label="Find a card in English or Chinese" placeholder="Search terms in English or 中文">
                     </label>
                     <span id="count" role="status">20 cards</span>
+                    <button id="language" type="button" aria-label="Switch to Chinese-first cards" title="Switch to Chinese-first cards">
+                        <span lang="en">EN</span> ⇄ <span lang="zh-Hans">中文</span>
+                    </button>
                     <div class="switch" aria-label="View" role="group">
                         <button id="images" aria-pressed="true">Cards</button>
                         <button id="keywords" aria-pressed="false">Keywords</button>
@@ -57,20 +60,43 @@ description: "Explore 20 bilingual game development cards and try a lakeside sce
                 <div class="grid">
                     {% for card in site.data.rendering_cards %}
                     {% assign num = forloop.index | prepend: '0' | slice: -2, 2 %}
+                    {% capture terms %}
+                    <ol>
+                        {% for term in card.terms %}
+                        <li><span class="pair"><span lang="en">{{ term[0] | escape }}</span> <span lang="zh-Hans">{{ term[1] | escape }}</span></span></li>
+                        {% endfor %}
+                    </ol>
+                    {% endcapture %}
                     <section class="card" id="card-{{ num }}">
-                        <a class="open" href="https://pbs.twimg.com/media/{{ card.photo }}?format=jpg&amp;name=orig" aria-label="View card {{ num }} and prompt for {{ card.title | escape }}">
-                            <h2><span class="num">{{ num }}</span>{{ card.title | escape }}</h2>
-                            <img class="poster" src="https://pbs.twimg.com/media/{{ card.photo }}?format=jpg&amp;name=medium" alt="{{ card.zh }} · {{ card.title | escape }}" width="418" height="1200" loading="lazy" referrerpolicy="no-referrer">
+                        <a class="open" href="https://pbs.twimg.com/media/{{ card.photo }}?format=jpg&amp;name=orig">
+                            <h2>
+                                <span class="num">{{ num }}</span>
+                                <span class="en-title" lang="en">{{ card.title | escape }}</span>
+                                <span class="zh-title" lang="zh-Hans">{{ card.zh }}</span>
+                            </h2>
+                            <div class="sheet" style="--base: {{ card.palette[0] }}; --mid: {{ card.palette[1] }}; --tone: {{ card.palette[2] }}; --light: {{ card.palette[3] }}">
+                                <div class="folio">
+                                    <span>{{ num }} / 20</span>
+                                    <span class="swatches" aria-hidden="true"></span>
+                                </div>
+                                <div class="pair topic"><span lang="en">{{ card.title | escape }}</span> <span lang="zh-Hans">{{ card.zh }}</span></div>
+                                {{ terms }}
+                                <div class="credit">From Pixels to Play · @Jackie1101081</div>
+                            </div>
+                            <img class="poster" data-src="https://pbs.twimg.com/media/{{ card.photo }}?format=jpg&amp;name=medium" alt="{{ card.zh }} · {{ card.title | escape }}" width="418" height="1200" loading="lazy" referrerpolicy="no-referrer">
                         </a>
                         <div class="notes">
-                            <h3 lang="zh-Hans">{{ card.zh }}</h3>
-                            <ol>
-                                {% for term in card.terms %}
-                                <li>{{ term | escape }}</li>
-                                {% endfor %}
-                            </ol>
-                            <h4 class="label">Try this prompt</h4>
-                            <p class="prompt">{{ card.prompt | escape }}</p>
+                            <h3 class="zh-title" lang="zh-Hans">{{ card.zh }}</h3>
+                            <h3 class="en-title" lang="en">{{ card.title | escape }}</h3>
+                            {{ terms }}
+                            <div class="example" lang="en">
+                                <h4 class="label">Try this prompt</h4>
+                                <p class="prompt">{{ card.prompt | escape }}</p>
+                            </div>
+                            <div class="example" lang="zh-Hans">
+                                <h4 class="label">试试这条提示词</h4>
+                                <p class="prompt">{{ card.zh_prompt | escape }}</p>
+                            </div>
                         </div>
                         <a class="source" href="https://x.com/Jackie1101081/status/2132467133305196853/photo/{{ forloop.index }}">Original on X ↗</a>
                     </section>
@@ -78,7 +104,7 @@ description: "Explore 20 bilingual game development cards and try a lakeside sce
                 </div>
             </section>
             <footer>
-                <p>Cards by <a href="https://x.com/Jackie1101081/status/2132467133305196853">@Jackie1101081</a> · Examples by AndrewChan</p>
+                <p>Original cards by <a href="https://x.com/Jackie1101081/status/2132467133305196853">@Jackie1101081</a> · English edition and prompts by AndrewChan</p>
                 <a href="#top">Back to top ↑</a>
             </footer>
         </article>
@@ -91,6 +117,7 @@ description: "Explore 20 bilingual game development cards and try a lakeside sce
             <button id="close" aria-label="Close viewer" autofocus>×</button>
         </div>
         <div class="viewer">
+            <div class="edition" role="button" tabindex="0" aria-label="Enlarge card" aria-pressed="false"></div>
             <a class="art" target="_blank" rel="noopener noreferrer" aria-label="Open full resolution image in a new tab">
                 <img alt="" referrerpolicy="no-referrer">
             </a>

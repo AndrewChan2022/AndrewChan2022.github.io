@@ -1,319 +1,359 @@
 -   title: Pipeline & GPU architecture
     zh: 渲染管线与 GPU 架构
     photo: HZgLW8NaUAAttZl
+    palette: ["#0A1A33", "#123B6B", "#1F63A6", "#4A9BE0"]
     terms:
-        - Rendering pipeline 渲染管线
-        - Real-time rendering 实时渲染
-        - Offline rendering 离线渲染
-        - GPU rendering architecture GPU 渲染架构
-        - GPU-driven rendering GPU 驱动渲染
-        - CPU–GPU coordination CPU-GPU 协同
-        - GPU shader execution model GPU 着色器执行模型
-        - SIMD 单指令多数据
-        - Shader 着色器
-        - Vertex shader 顶点着色器
+        - ["Rendering pipeline", "渲染管线"]
+        - ["Real-time rendering", "实时渲染"]
+        - ["Offline rendering", "离线渲染"]
+        - ["GPU rendering architecture", "GPU 渲染架构"]
+        - ["GPU-driven rendering", "GPU 驱动渲染"]
+        - ["CPU–GPU coordination", "CPU-GPU 协同"]
+        - ["GPU shader execution model", "GPU 着色器执行模型"]
+        - ["SIMD", "单指令多数据"]
+        - ["Shader", "着色器"]
+        - ["Vertex shader", "顶点着色器"]
     prompt: "Trace one frame of a lakeside game from the CPU submitting a draw call to the GPU shading a wooden pier. Show what the vertex shader receives and what it passes on."
+    zh_prompt: "以湖边游戏中的木栈桥为例，跟踪一帧画面从 CPU 提交绘制调用到 GPU 完成着色的过程。列出顶点着色器收到的数据，以及它传给下一阶段的数据。"
 
 -   title: Lighting & global illumination
     zh: 光照与全局光照
     photo: HZgLW8NagAAyuLt
+    palette: ["#2B1C0E", "#6B421A", "#B87A2E", "#F0C174"]
     terms:
-        - Global illumination (GI) 全局光照
-        - Real-time GI 实时全局光照
-        - Baked GI 烘焙全局光照
-        - Lightmap 光照贴图
-        - Directional lightmap 方向性光照贴图
-        - Light probe 光照探针
-        - Sky light 天空光
-        - Sky occlusion 天空光遮蔽
-        - Directional light 平行光、方向光
-        - Point light 点光源
+        - ["Global illumination (GI)", "全局光照"]
+        - ["Real-time GI", "实时全局光照"]
+        - ["Baked GI", "烘焙全局光照"]
+        - ["Lightmap", "光照贴图"]
+        - ["Directional lightmap", "方向性光照贴图"]
+        - ["Light probe", "光照探针"]
+        - ["Sky light", "天空光"]
+        - ["Sky occlusion", "天空光遮蔽"]
+        - ["Directional light", "平行光、方向光"]
+        - ["Point light", "点光源"]
     prompt: "Light a boathouse at sunset. Bake the warm bounce from the wooden floor into a lightmap, then use light probes for a moving rowboat. How can I check that the two agree at the door?"
+    zh_prompt: "为日落时的船屋布光。将木地板反射的暖光烘焙到光照贴图里，再用光照探针照亮移动的小船。如何检查船经过门口时两种光照是否一致？"
 
 -   title: Shadows & occlusion
     zh: 阴影与遮蔽
     photo: HZgLW8UbAAATJyG
+    palette: ["#14121F", "#2E2A44", "#56506E", "#918BA8"]
     terms:
-        - Shadow 阴影
-        - Shadow mapping 阴影贴图
-        - Cascaded shadow maps (CSM) 级联阴影贴图
-        - Cascade blending 级联混合
-        - Ambient occlusion (AO) 环境光遮蔽
-        - Screen space ambient occlusion (SSAO) 屏幕空间环境光遮蔽
-        - HBAO and HBAO+ 基于地平线的环境光遮蔽
-        - Shadow acne 阴影痤疮
-        - Peter panning 阴影悬浮
-        - Z-fighting 深度冲突
+        - ["Shadow", "阴影"]
+        - ["Shadow mapping", "阴影贴图"]
+        - ["Cascaded shadow maps (CSM)", "级联阴影贴图"]
+        - ["Cascade blending", "级联混合"]
+        - ["Ambient occlusion (AO)", "环境光遮蔽"]
+        - ["Screen space ambient occlusion (SSAO)", "屏幕空间环境光遮蔽"]
+        - ["HBAO and HBAO+", "基于地平线的环境光遮蔽"]
+        - ["Shadow acne", "阴影痤疮"]
+        - ["Peter panning", "阴影悬浮"]
+        - ["Z-fighting", "深度冲突"]
     prompt: "The shadow under a mooring post floats above the dock. Sketch a shadow bias test that distinguishes Peter Panning from shadow acne. Keep the light and camera fixed."
+    zh_prompt: "系船桩的阴影悬在码头上方。请固定光源和相机，设计一个调整阴影偏移量的实验，区分阴影悬浮和阴影痤疮。"
 
 -   title: Reflection & refraction
     zh: 反射、折射与透明
     photo: HZgLW8JakAEpr4R
+    palette: ["#08232B", "#155660", "#2E9099", "#8BD1D0"]
     terms:
-        - Screen space reflections (SSR) 屏幕空间反射
-        - Hi-Z SSR 层级深度反射
-        - Stochastic SSR 随机屏幕空间反射
-        - Reflection probe 反射探针
-        - Reflection capture 反射捕获
-        - Refraction 折射
-        - Screen space refraction 屏幕空间折射
-        - Ray-traced refraction 光线追踪折射
-        - Recursive refraction 递归折射
-        - Translucency 半透明
+        - ["Screen space reflections (SSR)", "屏幕空间反射"]
+        - ["Hi-Z SSR", "层级深度反射"]
+        - ["Stochastic SSR", "随机屏幕空间反射"]
+        - ["Reflection probe", "反射探针"]
+        - ["Reflection capture", "反射捕获"]
+        - ["Refraction", "折射"]
+        - ["Screen space refraction", "屏幕空间折射"]
+        - ["Ray-traced refraction", "光线追踪折射"]
+        - ["Recursive refraction", "递归折射"]
+        - ["Translucency", "半透明"]
     prompt: "A lantern disappears from its reflection in the lake as I pan the camera. Explain which data SSR loses and design a blend to a reflection probe near the edge of the screen."
+    zh_prompt: "平移相机时，灯笼在湖面上的倒影消失了。解释屏幕空间反射（SSR）丢失了哪些信息，并设计一种在画面边缘逐渐混入反射探针结果的方法。"
 
 -   title: Ray tracing & path tracing
     zh: 光线追踪与路径追踪
     photo: HZgLW8SbgAAG4vi
+    palette: ["#1A0B24", "#4A1A5E", "#8C2E96", "#D47ACB"]
     terms:
-        - Ray tracing (RT) 光线追踪
-        - Hardware ray tracing 硬件光线追踪
-        - Software ray tracing 软件光线追踪
-        - RTGI 光追全局光照
-        - RT reflections 光追反射
-        - RT shadows 光追阴影
-        - Path tracing 路径追踪
-        - Real-time path tracing 实时路径追踪
-        - Ray tracing denoising 光线追踪降噪
-        - Temporal denoising 时域降噪
+        - ["Ray tracing (RT)", "光线追踪"]
+        - ["Hardware ray tracing", "硬件光线追踪"]
+        - ["Software ray tracing", "软件光线追踪"]
+        - ["RTGI", "光追全局光照"]
+        - ["RT reflections", "光追反射"]
+        - ["RT shadows", "光追阴影"]
+        - ["Path tracing", "路径追踪"]
+        - ["Real-time path tracing", "实时路径追踪"]
+        - ["Ray tracing denoising", "光线追踪降噪"]
+        - ["Temporal denoising", "时域降噪"]
     prompt: "Compare a path-traced reference of the boathouse with a real-time render using ray-traced reflections. Propose a camera move that exposes temporal denoising trails on the water."
+    zh_prompt: "将船屋的路径追踪参考图与使用光追反射的实时画面对比。设计一段相机运动，让水面上由时域降噪引起的拖影更容易看清。"
 
 -   title: Materials & shading
     zh: 材质、表面与着色模型
     photo: HZgLW8SbAAEZQP6
+    palette: ["#241710", "#5A3520", "#9A5E32", "#D9A268"]
     terms:
-        - Physically based rendering (PBR) 基于物理的渲染
-        - Metallic-roughness workflow 金属度、粗糙度工作流
-        - Specular-glossiness workflow 高光、光泽度工作流
-        - Albedo and base color 反照率、基础颜色
-        - Triplanar mapping 三平面贴图
-        - Layered material 分层材质
-        - Material blending 材质混合
-        - Detail texture 细节纹理
-        - Texture atlas 纹理图集
-        - Trim sheet 修边贴图
+        - ["Physically based rendering (PBR)", "基于物理的渲染"]
+        - ["Metallic-roughness workflow", "金属度、粗糙度工作流"]
+        - ["Specular-glossiness workflow", "高光、光泽度工作流"]
+        - ["Albedo and base color", "反照率、基础颜色"]
+        - ["Triplanar mapping", "三平面贴图"]
+        - ["Layered material", "分层材质"]
+        - ["Material blending", "材质混合"]
+        - ["Detail texture", "细节纹理"]
+        - ["Texture atlas", "纹理图集"]
+        - ["Trim sheet", "修边贴图"]
     prompt: "Design a PBR material for a rain-soaked wooden pier. Use a wetness mask to vary base color and roughness, keep the wood nonmetallic, and describe what I should see under grazing light."
+    zh_prompt: "为雨后的木栈桥设计一种 PBR 材质。用湿润度遮罩调节基础颜色和粗糙度，保持木材的非金属属性，并描述掠射光下的效果。"
 
 -   title: Geometry & visibility
     zh: 几何、拓扑与虚拟几何
     photo: HZgLW8NaAAAhNO2
+    palette: ["#0A201F", "#174B45", "#2F8577", "#7DC9B6"]
     terms:
-        - Mesh 网格
-        - Triangle mesh 三角网格
-        - Quad mesh 四边形网格
-        - Topology 拓扑
-        - Level of detail (LOD) 细节层次
-        - Hierarchical LOD (HLOD) 层级细节
-        - Continuous LOD 连续细节
-        - Frustum culling 视锥剔除
-        - Backface culling 背面剔除
-        - Occlusion culling 遮挡剔除
+        - ["Mesh", "网格"]
+        - ["Triangle mesh", "三角网格"]
+        - ["Quad mesh", "四边形网格"]
+        - ["Topology", "拓扑"]
+        - ["Level of detail (LOD)", "细节层次"]
+        - ["Hierarchical LOD (HLOD)", "层级细节"]
+        - ["Continuous LOD", "连续细节"]
+        - ["Frustum culling", "视锥剔除"]
+        - ["Backface culling", "背面剔除"]
+        - ["Occlusion culling", "遮挡剔除"]
     prompt: "A village sits across the lake. Propose an HLOD strategy that keeps the roofline recognizable as the boat approaches. Show how to spot geometry popping during the transition."
+    zh_prompt: "湖对岸有一座村庄。设计一套 HLOD 方案，让船靠近时屋顶轮廓保持稳定。说明如何发现模型切换时的跳变。"
 
 -   title: Textures & sampling
     zh: 纹理、采样与图像处理
     photo: HZgLW8Qb0AAQm3E
+    palette: ["#0D1430", "#253366", "#4B5CA8", "#98A6DE"]
     terms:
-        - Texture 纹理
-        - UV coordinates 纹理坐标
-        - Texture sampling 纹理采样
-        - Point sampling 点采样
-        - Texture compression 纹理压缩
-        - BCn block compression 块压缩
-        - BC1, BC3, BC4, BC5, BC6H, BC7 压缩格式
-        - Procedural texture 程序化纹理
-        - Procedural noise 程序化噪声
-        - Perlin noise 柏林噪声
+        - ["Texture", "纹理"]
+        - ["UV coordinates", "纹理坐标"]
+        - ["Texture sampling", "纹理采样"]
+        - ["Point sampling", "点采样"]
+        - ["Texture compression", "纹理压缩"]
+        - ["BCn block compression", "块压缩"]
+        - ["BC1, BC3, BC4, BC5, BC6H, BC7", "压缩格式"]
+        - ["Procedural texture", "程序化纹理"]
+        - ["Procedural noise", "程序化噪声"]
+        - ["Perlin noise", "柏林噪声"]
     prompt: "The pier planks shimmer at a shallow viewing angle. Compare point sampling, mipmaps and anisotropic filtering on the same texture. Which artifacts would still be visible if the texture were uncompressed?"
+    zh_prompt: "低角度观察时，栈桥木板的纹理会闪烁。用同一张纹理比较点采样、多级渐远纹理和各向异性过滤。换成未压缩纹理后，哪些问题仍会存在？"
 
 -   title: Sky & weather
     zh: 大气、天空与天气
     photo: HZgLW8KagAAXf8A
+    palette: ["#1E4A6B", "#5B90B0", "#9FC8D8", "#DCECEF"]
     terms:
-        - Physical sky atmosphere 物理天空大气
-        - Rayleigh scattering 瑞利散射
-        - Mie scattering 米氏散射
-        - Atmospheric perspective 大气透视
-        - Atmospheric attenuation 大气衰减
-        - Weather system 天气系统
-        - Dynamic weather 动态天气
-        - Weather state machine 天气状态机
-        - Rain particles 雨粒子
-        - Snow particles 雪粒子
+        - ["Physical sky atmosphere", "物理天空大气"]
+        - ["Rayleigh scattering", "瑞利散射"]
+        - ["Mie scattering", "米氏散射"]
+        - ["Atmospheric perspective", "大气透视"]
+        - ["Atmospheric attenuation", "大气衰减"]
+        - ["Weather system", "天气系统"]
+        - ["Dynamic weather", "动态天气"]
+        - ["Weather state machine", "天气状态机"]
+        - ["Rain particles", "雨粒子"]
+        - ["Snow particles", "雪粒子"]
     prompt: "Render three ridges behind the lake at dawn. Use atmospheric perspective to separate them, then increase haze around the sun. Explain how Rayleigh and Mie scattering contribute to the result."
+    zh_prompt: "渲染黎明时湖后的三道山脊，用大气透视拉开层次，再增强太阳周围的薄雾。解释瑞利散射和米氏散射分别起什么作用。"
 
 -   title: Water & fluids
     zh: 水面、流体与自然环境
     photo: HZgLW8Wa0AIK0Y2
+    palette: ["#06222E", "#0E5468", "#2592A3", "#7FD1D4"]
     terms:
-        - Water rendering 水面渲染
-        - FFT ocean FFT 海洋
-        - Gerstner waves 格斯特纳波浪
-        - Wave spectrum 波浪谱
-        - Wave superposition 波浪叠加
-        - Fluid simulation 流体模拟
-        - Navier-Stokes 纳维–斯托克斯方程
-        - Eulerian fluid 欧拉流体
-        - Lagrangian fluid 拉格朗日流体
-        - Smoothed particle hydrodynamics (SPH) 光滑粒子流体动力学
+        - ["Water rendering", "水面渲染"]
+        - ["FFT ocean", "FFT 海洋"]
+        - ["Gerstner waves", "格斯特纳波浪"]
+        - ["Wave spectrum", "波浪谱"]
+        - ["Wave superposition", "波浪叠加"]
+        - ["Fluid simulation", "流体模拟"]
+        - ["Navier-Stokes", "纳维–斯托克斯方程"]
+        - ["Eulerian fluid", "欧拉流体"]
+        - ["Lagrangian fluid", "拉格朗日流体"]
+        - ["Smoothed particle hydrodynamics (SPH)", "光滑粒子流体动力学"]
     prompt: "Build a wind-driven lake surface by superposing three Gerstner waves. Give wavelengths, amplitudes and travel directions in world units. Explain where a separate simulation would help with an oar splash."
+    zh_prompt: "叠加三组 Gerstner 波浪来模拟风吹过的湖面。给出世界坐标系下的波长、振幅和传播方向，说明船桨溅起的水花在哪些地方需要单独模拟。"
 
 -   title: Vegetation & ecosystems
     zh: 植被与生态系统
     photo: HZgLW8NbAAEzzGO
+    palette: ["#0C2015", "#245C35", "#4F9B58", "#A8D69B"]
     terms:
-        - Vegetation wind animation 植被风动画
-        - Vertex wind 顶点风
-        - Pivot Painter 枢轴绘制
-        - Grass instancing 草地实例化
-        - Grass interaction 草地交互
-        - Procedural scattering 程序化散布
-        - Biome rules 生物群系规则
-        - Biome generation 生物群系生成
-        - Ground cover 地面覆盖
-        - Rock and debris scattering 岩石与碎屑散布
+        - ["Vegetation wind animation", "植被风动画"]
+        - ["Vertex wind", "顶点风"]
+        - ["Pivot Painter", "枢轴绘制"]
+        - ["Grass instancing", "草地实例化"]
+        - ["Grass interaction", "草地交互"]
+        - ["Procedural scattering", "程序化散布"]
+        - ["Biome rules", "生物群系规则"]
+        - ["Biome generation", "生物群系生成"]
+        - ["Ground cover", "地面覆盖"]
+        - ["Rock and debris scattering", "岩石与碎屑散布"]
     prompt: "Scatter reeds along the shoreline using water depth and slope. Use instancing and vertex wind to bend the tips while keeping the roots fixed. Add one rule that breaks up uniform spacing."
+    zh_prompt: "根据水深和坡度沿湖岸散布芦苇。结合实例化和顶点风，让芦苇顶端随风摆动、根部保持固定。再加入一条规则，打破过于均匀的间距。"
 
 -   title: Color, camera & post effects
     zh: 后期处理、色彩与相机
     photo: HZgLW8JbAAATG4F
+    palette: ["#1D1029", "#4E2458", "#93458C", "#E39BC2"]
     terms:
-        - High dynamic range rendering (HDR) 高动态范围渲染
-        - Tone mapping 色调映射
-        - ACES 色彩编码系统
-        - ACEScg 工作色彩空间
-        - Bloom 泛光
-        - Lens flare 镜头光晕
-        - Anamorphic flare 变形宽银幕光晕
-        - Physical camera 物理相机
-        - Aperture 光圈
-        - Shutter speed 快门
+        - ["High dynamic range rendering (HDR)", "高动态范围渲染"]
+        - ["Tone mapping", "色调映射"]
+        - ["ACES", "色彩编码系统"]
+        - ["ACEScg", "工作色彩空间"]
+        - ["Bloom", "泛光"]
+        - ["Lens flare", "镜头光晕"]
+        - ["Anamorphic flare", "变形宽银幕光晕"]
+        - ["Physical camera", "物理相机"]
+        - ["Aperture", "光圈"]
+        - ["Shutter speed", "快门"]
     prompt: "Frame a dusk shot from inside the boathouse. Preserve the detail in the clouds outside and keep the lamp filament distinct. Show how to tune exposure, tone mapping and bloom in separate passes."
+    zh_prompt: "从船屋内取景，表现黄昏时的湖面。保留屋外云层的细节，同时让灯丝清晰可辨。分步说明如何调节曝光、色调映射和泛光。"
 
 -   title: Anti-aliasing & upscaling
     zh: 抗锯齿、超分辨率与神经渲染
     photo: HZgLW8aaYAA38c4
+    palette: ["#0B1830", "#1F4B8A", "#3D82D4", "#96CAF5"]
     terms:
-        - Anti-aliasing (AA) 抗锯齿
-        - Temporal anti-aliasing (TAA) 时域抗锯齿
-        - TSR 时域超分辨率
-        - Multisample anti-aliasing (MSAA) 多重采样抗锯齿
-        - Super resolution 超分辨率
-        - Spatial super resolution 空间超分辨率
-        - Temporal super resolution 时域超分辨率
-        - Neural rendering 神经渲染
-        - Neural shading 神经着色
-        - Neural material 神经材质
+        - ["Anti-aliasing (AA)", "抗锯齿"]
+        - ["Temporal anti-aliasing (TAA)", "时域抗锯齿"]
+        - ["TSR", "时域超分辨率"]
+        - ["Multisample anti-aliasing (MSAA)", "多重采样抗锯齿"]
+        - ["Super resolution", "超分辨率"]
+        - ["Spatial super resolution", "空间超分辨率"]
+        - ["Temporal super resolution", "时域超分辨率"]
+        - ["Neural rendering", "神经渲染"]
+        - ["Neural shading", "神经着色"]
+        - ["Neural material", "神经材质"]
     prompt: "Pan slowly past a railing in front of moving water. Design a split-screen test of TAA and MSAA. Identify where to look for shimmer, ghosting and loss of detail."
+    zh_prompt: "在流动的水面前缓慢横移相机，经过一道栏杆。设计一个分屏实验来比较 TAA 和 MSAA，并指出应在哪些位置观察闪烁、重影和细节丢失。"
 
 -   title: Character animation
     zh: 动画、角色与运动系统
     photo: HZgLW8LbwAARsZP
+    palette: ["#2A120C", "#7A2E18", "#C45A2A", "#F2A66A"]
     terms:
-        - Skeletal animation 骨骼动画
-        - Rigging 控制绑定
-        - Skeleton hierarchy 骨骼层级
-        - Skinning 蒙皮
-        - Animation blending 动画混合
-        - Blend space 混合空间
-        - Animation state machine 动画状态机
-        - Ragdoll 布娃娃系统
-        - Physical animation 物理动画
-        - Bone physics 骨骼物理
+        - ["Skeletal animation", "骨骼动画"]
+        - ["Rigging", "控制绑定"]
+        - ["Skeleton hierarchy", "骨骼层级"]
+        - ["Skinning", "蒙皮"]
+        - ["Animation blending", "动画混合"]
+        - ["Blend space", "混合空间"]
+        - ["Animation state machine", "动画状态机"]
+        - ["Ragdoll", "布娃娃系统"]
+        - ["Physical animation", "物理动画"]
+        - ["Bone physics", "骨骼物理"]
     prompt: "Animate a rower switching from a slow stroke to a sprint. Use a blend space driven by stroke rate. Explain how to synchronize the clips so both hands stay on the oar handles."
+    zh_prompt: "让划船者从慢划过渡到冲刺。用划桨频率驱动混合空间，说明如何同步两段动画，使双手始终握住桨柄。"
 
 -   title: VFX & physics
     zh: 特效、物理与破坏系统
     photo: HZgLW8WaQAA2LrM
+    palette: ["#210C0C", "#6B1E1E", "#B93C2E", "#EF8A5C"]
     terms:
-        - Particle system 粒子系统
-        - GPU particles GPU 粒子
-        - CPU particles CPU 粒子
-        - Niagara-style VFX system Niagara 风格特效系统
-        - Rigid body physics 刚体物理
-        - Vehicle physics 载具物理
-        - Soft body simulation 软体模拟
-        - Destruction 场景破坏
-        - Fracturing 破碎
-        - Voronoi fracturing Voronoi 破碎
+        - ["Particle system", "粒子系统"]
+        - ["GPU particles", "GPU 粒子"]
+        - ["CPU particles", "CPU 粒子"]
+        - ["Niagara-style VFX system", "Niagara 风格特效系统"]
+        - ["Rigid body physics", "刚体物理"]
+        - ["Vehicle physics", "载具物理"]
+        - ["Soft body simulation", "软体模拟"]
+        - ["Destruction", "场景破坏"]
+        - ["Fracturing", "破碎"]
+        - ["Voronoi fracturing", "Voronoi 破碎"]
     prompt: "A clay pot falls from the dock and breaks on a rock. Use Voronoi fracture for a handful of large rigid pieces and GPU particles for dust. Specify what collides and when to retire the debris."
+    zh_prompt: "陶罐从码头掉到岩石上摔碎了。用 Voronoi 破碎生成几块大刚体，用 GPU 粒子表现尘土。说明哪些碎片参与碰撞、何时回收碎片。"
 
 -   title: Game feel & feedback
     zh: 游戏手感与交互反馈
     photo: HZgLW8Na8AAqdVn
+    palette: ["#2B1A08", "#7A4A0E", "#C88A1E", "#F5CC63"]
     terms:
-        - Input buffering 输入缓冲
-        - Coyote time 土狼时间
-        - Responsive controls 响应式操控
-        - Input latency 输入延迟
-        - Input prediction 输入预测
-        - Hit stop and freeze frame 顿帧
-        - Screen shake 屏幕震动
-        - Animation cancel 动画取消
-        - Anticipation 动作预备
-        - Follow-through 跟随动作
+        - ["Input buffering", "输入缓冲"]
+        - ["Coyote time", "土狼时间"]
+        - ["Responsive controls", "响应式操控"]
+        - ["Input latency", "输入延迟"]
+        - ["Input prediction", "输入预测"]
+        - ["Hit stop and freeze frame", "顿帧"]
+        - ["Screen shake", "屏幕震动"]
+        - ["Animation cancel", "动画取消"]
+        - ["Anticipation", "动作预备"]
+        - ["Follow-through", "跟随动作"]
     prompt: "Make the jump from the dock to a boat feel forgiving. Write pseudocode for input buffering and coyote time. Include tests for pressing jump just before landing and just after leaving the edge."
+    zh_prompt: "让玩家更容易从码头跳到船上。为输入缓冲和土狼时间编写伪代码，并测试落地前一刻和刚离开边缘时按下跳跃键的情况。"
 
 -   title: Spatial audio
     zh: 音频与空间声学
     photo: HZgLW8YbIAAaq75
+    palette: ["#0E1228", "#2B3068", "#555BA8", "#A6AEE2"]
     terms:
-        - Spatial audio 空间音频
-        - 3D audio 三维音频
-        - Head-related transfer function (HRTF) 头相关传递函数
-        - Binaural rendering 双耳渲染
-        - Sound source localization 声源定位
-        - Procedural audio 程序化音频
-        - Adaptive music 自适应音乐
-        - Dynamic mixing 动态混音
-        - Audio state machine 音频状态机
-        - Audio event 音频事件
+        - ["Spatial audio", "空间音频"]
+        - ["3D audio", "三维音频"]
+        - ["Head-related transfer function (HRTF)", "头相关传递函数"]
+        - ["Binaural rendering", "双耳渲染"]
+        - ["Sound source localization", "声源定位"]
+        - ["Procedural audio", "程序化音频"]
+        - ["Adaptive music", "自适应音乐"]
+        - ["Dynamic mixing", "动态混音"]
+        - ["Audio state machine", "音频状态机"]
+        - ["Audio event", "音频事件"]
     prompt: "Place a bell on the far shore and a creaking rope behind the listener. Describe an HRTF headphone test for turning toward each sound. Keep the background music steady during the test."
+    zh_prompt: "在湖对岸放一口钟，在听者身后放一根吱呀作响的绳子。设计一个戴耳机转向两个声源的 HRTF 测试，测试时保持背景音乐不变。"
 
 -   title: Worlds & asset pipelines
     zh: 世界构建、场景管理与资产管线
     photo: HZgLW8QbcAAz5JP
+    palette: ["#201C14", "#4F4630", "#8A7A50", "#CDBE8C"]
     terms:
-        - World partitioning 世界分区
-        - World streaming 世界流送
-        - Open-world streaming 开放世界流送
-        - Procedural content generation (PCG) 程序化内容生成
-        - PCG graph 程序化生成图
-        - Procedural level generation 程序化关卡生成
-        - Asset pipeline 资产管线
-        - Asset dependency management 资产依赖管理
-        - Entity component system (ECS) 实体组件系统
-        - Data-oriented design (DOD) 数据导向设计
+        - ["World partitioning", "世界分区"]
+        - ["World streaming", "世界流送"]
+        - ["Open-world streaming", "开放世界流送"]
+        - ["Procedural content generation (PCG)", "程序化内容生成"]
+        - ["PCG graph", "程序化生成图"]
+        - ["Procedural level generation", "程序化关卡生成"]
+        - ["Asset pipeline", "资产管线"]
+        - ["Asset dependency management", "资产依赖管理"]
+        - ["Entity component system (ECS)", "实体组件系统"]
+        - ["Data-oriented design (DOD)", "数据导向设计"]
     prompt: "Divide the lake into streaming cells for a fast boat. Draw the load and unload boundaries, allow for a sudden turn, and show how shared dock materials stay available across cell boundaries."
+    zh_prompt: "为高速行驶的小船划分湖面流送区域。画出加载和卸载的边界，考虑突然转向的情况，并说明如何让不同区域共享的码头材质持续可用。"
 
 -   title: Performance & debugging
     zh: 性能优化、内存管理与渲染调试
     photo: HZgLW8PbIAAHkQ1
+    palette: ["#121820", "#253B49", "#5A6E80", "#A8BBC7"]
     terms:
-        - Frame budget 帧预算
-        - Frame time 帧时间
-        - Frames per second (FPS) 每秒帧数
-        - Draw call batching 绘制调用批处理
-        - Instancing 实例化
-        - Overdraw 过度绘制
-        - GPU memory budget 显存预算
-        - VRAM residency 显存驻留
-        - RenderDoc 图形调试
-        - PIX GPU capture 帧捕获
+        - ["Frame budget", "帧预算"]
+        - ["Frame time", "帧时间"]
+        - ["Frames per second (FPS)", "每秒帧数"]
+        - ["Draw call batching", "绘制调用批处理"]
+        - ["Instancing", "实例化"]
+        - ["Overdraw", "过度绘制"]
+        - ["GPU memory budget", "显存预算"]
+        - ["VRAM residency", "显存驻留"]
+        - ["RenderDoc", "图形调试"]
+        - ["PIX GPU capture", "帧捕获"]
     prompt: "The frame time jumps from 12 ms to 21 ms when the reeds fill the view. Plan a RenderDoc capture and two controlled tests to distinguish draw call overhead from transparent overdraw."
+    zh_prompt: "芦苇占满画面时，帧时间从 12 毫秒升到 21 毫秒。规划一次 RenderDoc 抓帧和两组对照实验，区分绘制调用开销与透明物体过度绘制的影响。"
 
 -   title: AI-assisted development
     zh: AI 原生游戏开发与自动化
     photo: HZgLW8PbYAAFDXS
+    palette: ["#0E0B24", "#332A70", "#6A52C4", "#A99AF0"]
     terms:
-        - AI texture generation AI 纹理生成
-        - AI material generation AI 材质生成
-        - AI PBR material estimation AI PBR 材质估计
-        - AI UV unwrapping AI UV 展开
-        - AI neural rendering AI 神经渲染
-        - AI neural shading AI 神经着色
-        - AI neural material AI 神经材质
-        - AI asset pipeline AI 资产管线
-        - AI scene assembly AI 场景装配
-        - AI level assembly AI 关卡装配
+        - ["AI texture generation", "AI 纹理生成"]
+        - ["AI material generation", "AI 材质生成"]
+        - ["AI PBR material estimation", "AI PBR 材质估计"]
+        - ["AI UV unwrapping", "AI UV 展开"]
+        - ["AI neural rendering", "AI 神经渲染"]
+        - ["AI neural shading", "AI 神经着色"]
+        - ["AI neural material", "AI 神经材质"]
+        - ["AI asset pipeline", "AI 资产管线"]
+        - ["AI scene assembly", "AI 场景装配"]
+        - ["AI level assembly", "AI 关卡装配"]
     prompt: "Outline an AI asset pipeline that turns a photograph of dock boards into tileable PBR maps. Include checks for baked-in shadows, visible seams and inconsistent roughness under a rotating light."
+    zh_prompt: "设计一条 AI 资产管线，将码头木板的照片转成可无缝平铺的 PBR 贴图。检查照片中残留的阴影、拼接缝，以及旋转光源下粗糙度不一致的问题。"

@@ -242,21 +242,30 @@ blockquote {
     font-size: 13px;
 }
 
-.enhanced .card:not(.failed) .notes,
-.enhanced .card:not(.failed) .source,
-.failed .poster, .words .poster {
+.enhanced .grid:not(.words) .notes,
+.enhanced .grid:not(.words) .source,
+.words .poster, .words .sheet,
+.poster, .art, h2 .zh-title, .example[lang="zh-Hans"],
+.notes .en-title,
+.chinese .en-title, .chinese .notes .zh-title,
+.chinese .example[lang="en"],
+.chinese .card:not(.failed) .sheet,
+.chinese dialog:not(.failed) .edition {
     display: none;
+}
+
+.chinese .grid:not(.words) .card:not(.failed) .poster,
+.chinese dialog:not(.failed) .art,
+.chinese .zh-title, .chinese .notes .en-title,
+.chinese .example[lang="zh-Hans"] {
+    display: block;
 }
 
 .grid.words, html:not(.enhanced) .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.enhanced .words .card .notes, .enhanced .words .card .source {
-    display: block;
-}
-
-.words .open h2, .failed .open h2 {
+.words .open h2 {
     min-height: 0;
     color: var(--accent);
 }
@@ -324,6 +333,7 @@ dialog::backdrop {
 
 .viewer-bar {
     position: sticky;
+    z-index: 2;
     top: 0;
     gap: 4px;
     padding: 3px 12px;
@@ -331,7 +341,7 @@ dialog::backdrop {
     border-bottom: 1px solid var(--line);
 }
 
-.viewer-bar button {
+.viewer-bar button:not(#language) {
     font: 26px/1.1 system-ui, sans-serif;
 }
 
@@ -346,18 +356,15 @@ dialog::backdrop {
     padding: 24px;
 }
 
-.art {
+.art, .edition {
     align-self: start;
     cursor: zoom-in;
-}
-
-.art[hidden] + .detail {
-    grid-column: 1 / -1;
 }
 
 .art img {
     display: block;
     width: 100%;
+    aspect-ratio: 1336 / 3840;
     border-radius: 6px;
 }
 
@@ -444,7 +451,7 @@ dialog::backdrop {
         padding: 5px 10px;
     }
 
-    .art {
+    .art, .edition {
         width: min(100%, 390px);
         margin: auto;
     }
@@ -458,7 +465,7 @@ dialog::backdrop {
     }
 }
 
-@media (max-width: 365px) {
+@media (max-width: 535px) {
     .grid {
         grid-template-columns: 1fr;
     }
@@ -466,5 +473,213 @@ dialog::backdrop {
     .open h2 {
         min-height: 0;
         margin-bottom: 10px;
+    }
+}
+
+#language {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 14px;
+    padding: 7px 11px;
+    white-space: nowrap;
+    color: var(--muted);
+    background: white;
+}
+
+#language:hover {
+    border-color: var(--accent);
+}
+
+#language span {
+    padding: 0 2px;
+    font-weight: 650;
+}
+
+html:not(.chinese) #language [lang="en"],
+.chinese #language [lang="zh-Hans"] {
+    color: var(--accent);
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
+}
+
+.viewer-bar #language {
+    margin-left: auto;
+}
+
+.viewer-bar #close {
+    margin-left: 0;
+}
+
+.pair {
+    display: flex;
+    flex-direction: column;
+    gap: .25em;
+    line-height: 1.22;
+}
+
+.chinese .pair {
+    flex-direction: column-reverse;
+}
+
+.pair [lang="en"] {
+    overflow-wrap: anywhere;
+}
+
+html:not(.chinese) .pair [lang="en"],
+.chinese .pair [lang="zh-Hans"] {
+    font-weight: 650;
+}
+
+html:not(.chinese) .pair [lang="zh-Hans"],
+.chinese .pair [lang="en"] {
+    font-size: .82em;
+    opacity: .86;
+}
+
+.notes .pair {
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: .2em .65em;
+    line-height: 1.45;
+}
+
+.chinese .notes [lang="zh-Hans"] {
+    order: -1;
+}
+
+.example[lang="zh-Hans"] .prompt {
+    font: 17px/1.7 "Microsoft YaHei", sans-serif;
+}
+
+.card, .edition {
+    container-type: inline-size;
+}
+
+.sheet {
+    color: #fff;
+    background: var(--base);
+    background: linear-gradient(160deg, var(--base), color-mix(in srgb, var(--mid) 68%, #091020) 68%, var(--base));
+    padding: 7cqi;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px #17233d18;
+    text-align: left;
+}
+
+.open:hover .sheet {
+    box-shadow: 0 6px 18px #17233d40;
+}
+
+.folio, .credit {
+    font: 4cqi/1.5 Consolas, monospace;
+    letter-spacing: .04em;
+}
+
+.folio {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.swatches {
+    width: 39%;
+    height: 5cqi;
+    border-radius: 3px;
+    border: 1px solid #ffffff48;
+    background: linear-gradient(to right, var(--base) 25%, var(--mid) 25% 50%, var(--tone) 50% 75%, var(--light) 75%);
+}
+
+.topic {
+    font-size: 8.3cqi;
+    letter-spacing: -.025em;
+    line-height: 1.12;
+    min-height: 37cqi;
+    padding: 6cqi 0 4cqi;
+    justify-content: center;
+    text-wrap: balance;
+}
+
+html:not(.chinese) .topic [lang="zh-Hans"],
+.chinese .topic [lang="en"] {
+    font-size: 4.65cqi;
+    letter-spacing: .01em;
+}
+
+.sheet ol {
+    font-size: 5.45cqi;
+    margin: 0;
+    padding: 0;
+    counter-reset: entry;
+    list-style: none;
+    border-top: 2px solid var(--light);
+}
+
+.sheet li {
+    display: grid;
+    grid-template-columns: 9cqi 1fr;
+    align-items: baseline;
+    align-content: center;
+    padding: 1.3cqi 0;
+    min-height: 21.7cqi;
+    border-color: #ffffff42;
+}
+
+.sheet li::before {
+    counter-increment: entry;
+    content: counter(entry, decimal-leading-zero);
+    font: 3.7cqi/1.25 Consolas, monospace;
+    opacity: .82;
+}
+
+.credit {
+    margin-top: 6cqi;
+    font-size: 3.45cqi;
+}
+
+.edition[aria-pressed="true"] {
+    cursor: zoom-out;
+    width: min(100%, 550px);
+    margin: auto;
+    grid-column: 1 / -1;
+}
+
+.viewer:has(.edition[aria-pressed="true"]) .detail {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    .viewer-bar {
+        padding-inline: 6px;
+    }
+
+    .viewer-bar button:not(#language) {
+        padding: 6px;
+    }
+
+    #language {
+        padding: 5px 8px;
+    }
+
+    #position, #count {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 390px) {
+    #count {
+        position: absolute;
+        right: 12px;
+        top: 20px;
+    }
+
+    .search input {
+        padding-right: 53px;
+    }
+
+    .switch {
+        margin-left: auto;
+    }
+
+    .viewer-bar {
+        gap: 1px;
     }
 }
