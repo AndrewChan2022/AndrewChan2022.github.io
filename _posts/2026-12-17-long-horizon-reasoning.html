@@ -15,7 +15,7 @@ description: "Why are LLM companies investing in specialized training data? A ca
     <meta property="og:title" content="{{ page.title | escape }}">
     <meta property="og:description" content="{{ page.description | escape }}">
     <meta property="og:type" content="article">
-    <link rel="stylesheet" href="/assets/search/essay.css">
+    <link rel="stylesheet" href="/assets/search/essay.css?v=2">
     <script defer src="/assets/search/experiments.js"></script>
 </head>
 <body id="top">
@@ -35,7 +35,8 @@ description: "Why are LLM companies investing in specialized training data? A ca
             <p class="lead"><strong>They may be giving up on a universal solution as the immediate route to AGI.</strong> My hypothesis is that model builders are betting they can get there by accumulating specialized intelligence, one domain at a time.</p>
             <div class="layout">
                 <nav aria-label="Article sections">
-                    <a href="#hypothesis">Why one domain at a time?</a>
+                    <a href="#hypothesis">Two routes to AGI</a>
+                    <a href="#specialization">Why one domain at a time?</a>
                     <a href="#industry">The data companies seek</a>
                     <a href="#search">Combinatorial explosion</a>
                     <a href="#guidance">What the model learns</a>
@@ -48,8 +49,22 @@ description: "Why are LLM companies investing in specialized training data? A ca
                 <div class="prose">
                     <section id="hypothesis">
                         <p class="label">Part I / The case for specialization</p>
-                        <h2>Why one domain at a time?</h2>
-                        <p>Why would a company pursuing artificial general intelligence (AGI) keep collecting such specialized data? My argument has three steps.</p>
+                        <h2>Two routes to general intelligence</h2>
+                        <p>There are two ways to pursue artificial general intelligence (AGI), and they make different demands on training data.</p>
+                        <div class="routes">
+                            <div>
+                                <span class="label">Approach A</span>
+                                <h3>General reasoning</h3>
+                                <p>Discover a broadly transferable way to choose promising actions in unfamiliar domains. Given the rules and a goal, the agent should be able to plan efficiently with little prior experience of that particular task.</p>
+                            </div>
+                            <div>
+                                <span class="label">Approach B</span>
+                                <h3>Domain-specific learning</h3>
+                                <p>Acquire the representations, heuristics and policies that make hard decisions tractable in each field. Extend the system’s reach by combining those capabilities across many fields.</p>
+                            </div>
+                        </div>
+                        <h3 id="specialization">Why one domain at a time?</h3>
+                        <p>A company can pursue both routes. My reading of the evidence is that model builders increasingly favor Approach B for the capabilities they need to deliver now. My argument has three steps.</p>
                         <ol>
                             <li><strong>Unguided search can explode.</strong> With ten choices at each of twenty steps, a planner faces 10<sup>20</sup> possible sequences. Without a way to tell promising paths from dead ends, it may have to explore an enormous fraction of them.</li>
                             <li><strong>Learn where to search.</strong> A heuristic <var>h(s, g)</var> estimates the remaining cost of reaching goal <var>g</var> from state <var>s</var>. A policy <var>π(a | s, g)</var> tells the agent which action <var>a</var> to try next. Experts can write some of these rules. When their judgment is hard to put into words, models can learn it from demonstrations, attempted actions and outcomes.</li>

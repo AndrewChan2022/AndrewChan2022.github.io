@@ -191,6 +191,28 @@ var, .terms dt span {
     font-family: Georgia, serif;
 }
 
+.routes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    gap: 1.5rem;
+    margin: 1.5rem 0;
+}
+
+.routes > div {
+    border-top: 2px solid var(--blue);
+    padding-top: 1rem;
+}
+
+.routes h3 {
+    font-size: 1.1rem;
+    margin: 0 0 .5rem;
+}
+
+.routes p {
+    margin: 0;
+    font-size: .95rem;
+}
+
 .terms {
     display: grid;
     grid-template-columns: 30% 1fr;
