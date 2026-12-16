@@ -35,7 +35,7 @@ description: "Why are LLM companies investing in specialized training data? A ca
             <p class="lead"><strong>They may be giving up on a universal solution as the immediate route to AGI.</strong> My hypothesis is that model builders are betting they can get there by accumulating specialized intelligence, one domain at a time.</p>
             <div class="layout">
                 <nav aria-label="Article sections">
-                    <a href="#hypothesis">Two routes to AGI</a>
+                    <a href="#hypothesis">Why one domain at a time?</a>
                     <a href="#industry">The data companies seek</a>
                     <a href="#search">Combinatorial explosion</a>
                     <a href="#guidance">What the model learns</a>
@@ -48,18 +48,15 @@ description: "Why are LLM companies investing in specialized training data? A ca
                 <div class="prose">
                     <section id="hypothesis">
                         <p class="label">Part I / The case for specialization</p>
-                        <h2>Two routes to general intelligence</h2>
-                        <p>If a model can reason its way through an unfamiliar problem, why do its builders keep going back for more examples of how specialists do their jobs?</p>
-                        <p>Consider what a training example might contain. A finished program tells you what the solution looks like. A record of a debugging session can tell you which test the developer ran first, what that result ruled out, and why the developer abandoned a plausible fix. Those decisions are precisely what an agent needs when the next useful action is hard to identify and the final outcome is dozens of steps away.</p>
-                        <p>There are two ways to pursue artificial general intelligence (AGI), and they make different demands on training data.</p>
-                        <dl class="terms">
-                            <dt>General reasoning</dt>
-                            <dd>Discover a broadly transferable way to choose promising actions in unfamiliar domains. Given the rules and a goal, the agent should be able to plan efficiently with little prior experience of that particular task.</dd>
-                            <dt>Domain-specific learning</dt>
-                            <dd>Acquire the representations, heuristics and policies that make hard decisions tractable in each field. Extend the system’s reach by combining those capabilities across many fields.</dd>
-                        </dl>
-                        <p>My reading of the evidence is that foundation model companies increasingly favor the second route for capabilities they need to deliver now. They can build a system with broad practical competence even while a general solution to long-horizon reasoning remains out of reach.</p>
-                        <p><strong>The claim concerns priorities.</strong> A company can decide that universal planning is no longer a prerequisite for progress toward AGI and still fund research into it. Public training reports give us a window into the first decision. They cannot tell us which research goals a company has privately abandoned.</p>
+                        <h2>Why one domain at a time?</h2>
+                        <p>Why would a company pursuing artificial general intelligence (AGI) keep collecting such specialized data? My argument has three steps.</p>
+                        <ol>
+                            <li><strong>Unguided search can explode.</strong> With ten choices at each of twenty steps, a planner faces 10<sup>20</sup> possible sequences. Without a way to tell promising paths from dead ends, it may have to explore an enormous fraction of them.</li>
+                            <li><strong>Learn where to search.</strong> A heuristic <var>h(s, g)</var> estimates the remaining cost of reaching goal <var>g</var> from state <var>s</var>. A policy <var>π(a | s, g)</var> tells the agent which action <var>a</var> to try next. Experts can write some of these rules. When their judgment is hard to put into words, models can learn it from demonstrations, attempted actions and outcomes.</li>
+                            <li><strong>When that judgment fails to transfer, learn it again in the next domain.</strong> A policy that knows which software test to run may offer little help deciding whether a simulation is physically plausible. My hypothesis is that LLM companies are collecting data field by field to learn the <strong>domain-specific heuristics and policies</strong> that a general model still lacks.</li>
+                        </ol>
+                        <p>That explains why a record of a debugging session can be more valuable than the finished program. It reveals which test the developer ran first, what the result ruled out and why the developer abandoned a plausible fix. Each of those decisions narrowed the search.</p>
+                        <p>A <strong>domain-independent</strong> heuristic would carry across different fields. Some guidance does transfer, as the <a href="#evidence">planning research below</a> shows. The open question is how far. My bet is that companies are trying to reach broad competence by combining specialized skills while the search for a universal method continues.</p>
                     </section>
                     <section id="industry">
                         <h2>Follow the training data</h2>
