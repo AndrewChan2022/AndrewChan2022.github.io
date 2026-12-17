@@ -1,0 +1,4 @@
+---
+layout: none
+---
+{% capture tree %}{% include_relative branches.svg %}{% endcapture %}{{ tree | replace: 'START', '起点' | replace: 'BACKTRACK', '回溯' | replace: 'GOAL', '目标' }}

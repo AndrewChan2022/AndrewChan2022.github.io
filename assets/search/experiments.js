@@ -31,14 +31,24 @@ function comparePaths()
     document.getElementById("kept").replaceChildren(quantity(kept));
 
     const summary = document.getElementById("search-summary");
+    const chinese = document.documentElement.lang === "zh-Hans";
     if (width === 10)
     {
-        summary.textContent = "Keeping all ten choices leaves the full tree intact.";
+        summary.textContent = chinese
+            ? "每一步都保留全部 10 个选项，搜索树的路径数不变。"
+            : "Keeping all ten choices leaves the full tree intact.";
     }
     else
     {
         const ratio = Number((full / kept).toPrecision(3));
-        summary.replaceChildren("The full tree has about ", quantity(ratio), " times as many paths.");
+        if (chinese)
+        {
+            summary.replaceChildren("完整搜索树的路径数约为筛选后的 ", quantity(ratio), " 倍。");
+        }
+        else
+        {
+            summary.replaceChildren("The full tree has about ", quantity(ratio), " times as many paths.");
+        }
     }
 }
 

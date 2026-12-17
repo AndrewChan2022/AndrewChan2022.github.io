@@ -1,0 +1,41 @@
+---
+---
+<!doctype html>
+<html lang="{{ page.lang }}">
+<head>
+    <meta charset="utf-8">
+    {% include icons.html %}
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page.title | escape }}</title>
+    <meta name="description" content="{{ page.description | escape }}">
+    <meta property="og:title" content="{{ page.title | escape }}">
+    <meta property="og:description" content="{{ page.description | escape }}">
+    <meta property="og:type" content="article">
+    <link rel="alternate" hreflang="en" href="/long-horizon-reasoning/">
+    <link rel="alternate" hreflang="zh-Hans" href="/long-horizon-reasoning/zh/">
+    <link rel="alternate" hreflang="x-default" href="/long-horizon-reasoning/">
+    <link rel="stylesheet" href="/assets/search/essay.css?v=2">
+    <link rel="stylesheet" href="/assets/search/language.css">
+    <script defer src="/assets/dfise/language.js"></script>
+    <script defer src="/assets/search/experiments.js?v=2"></script>
+</head>
+<body id="top">
+    <header class="mast">
+        <a href="/">← {% if page.lang == 'en' %}Blog{% else %}博客{% endif %}</a>
+        <time datetime="2026-12-17">{% if page.lang == 'en' %}17 December 2026{% else %}2026 年 12 月 17 日{% endif %}</time>
+        <div class="languages">
+            <a lang="en" hreflang="en" href="/long-horizon-reasoning/"{% if page.lang == 'en' %} aria-current="page"{% endif %}>English</a>
+            <a lang="zh-Hans" hreflang="zh-Hans" href="/long-horizon-reasoning/zh/"{% if page.lang == 'zh-Hans' %} aria-current="page"{% endif %}>中文</a>
+        </div>
+    </header>
+    <main>
+        <article>
+            {{ content }}
+        </article>
+    </main>
+    <footer class="mast">
+        <a href="/">← {% if page.lang == 'en' %}All posts{% else %}全部文章{% endif %}</a>
+        <a href="#top">{% if page.lang == 'en' %}Back to top{% else %}返回顶部{% endif %} ↑</a>
+    </footer>
+</body>
+</html>

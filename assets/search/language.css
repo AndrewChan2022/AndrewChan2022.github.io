@@ -1,0 +1,64 @@
+:root {
+    scroll-padding-top: 5rem;
+}
+
+header.mast {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    align-items: center;
+    padding: .75rem 0;
+    background: var(--paper);
+}
+
+.languages {
+    display: flex;
+    border: 1px solid var(--blue);
+    border-radius: 6px;
+}
+
+.languages a {
+    padding: .28em .8em;
+    font-size: 14px;
+}
+
+.languages [aria-current] {
+    color: white;
+    background: var(--blue);
+}
+
+nav {
+    top: 5rem;
+    max-height: calc(100vh - 6rem);
+    overflow: auto;
+}
+
+:lang(zh-Hans) :is(h1, h2, .lead) {
+    font-family: Georgia, "Songti SC", SimSun, serif;
+    letter-spacing: -.02em;
+    line-height: 1.3;
+}
+
+:lang(zh-Hans) h1 {
+    font-size: clamp(31px, 4.3vw, 54px);
+}
+
+:lang(zh-Hans) h1 em {
+    font-style: normal;
+}
+
+@media (max-width: 520px) {
+    time {
+        display: none;
+    }
+}
+
+@media print {
+    header.mast {
+        position: static;
+    }
+
+    .languages {
+        display: none;
+    }
+}

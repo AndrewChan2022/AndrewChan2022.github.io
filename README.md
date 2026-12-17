@@ -22,7 +22,7 @@ Two triangles share an edge. How do we give it a single ID without a global hash
 
 ### [Have LLM Companies Given Up on Long-Horizon Reasoning?](https://andrewchan2022.github.io/long-horizon-reasoning/)
 
-17 December 2026 · AI and planning
+17 December 2026 · AI and planning · [中文版](https://andrewchan2022.github.io/long-horizon-reasoning/zh/)
 
 Why do model builders keep collecting specialized training data? They may be betting that a general learning algorithm can reach broad competence by acquiring domain-specific heuristics and policies, one field at a time.
 
