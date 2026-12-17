@@ -20,7 +20,7 @@ nav_label: "文章目录"
 back: "回到顶部"
 toc:
     - target: motion
-      label: "手掌触地"
+      label: "动作对比"
     - target: mapping
       label: "骨骼链映射"
     - target: space
@@ -37,9 +37,9 @@ toc:
       label: "代码与复现"
 ---
 <section id="motion">
-    <h2>先看撑地的那只手</h2>
+    <h2>先看舞者的手臂</h2>
     <p>两个演示用到的 C++ 重定向代码和 FBX 文件都在 <a href="https://github.com/AndrewChan2022/ikrigretarget"><strong>GitHub 仓库 AndrewChan2022/ikrigretarget</strong></a> 中。</p>
-    <p>暂停在<a href="#demo" data-pose="flair" data-frame="0">地板舞第 0 帧</a>。蓝色舞者双手撑地，两腿腾空。橙色舞者在同一时刻摆腿，左手腕却高了一截。两套姿态来自同一次重定向。算法到底保留了什么？</p>
+    <p>先看街舞中两个舞者伸出手臂的动作。橙色舞者的手臂更短，但两人的动作节奏一致。再切换到第二段，暂停在<a href="#demo" data-pose="flair" data-frame="0">地板舞第 0 帧</a>。蓝色舞者双手撑地，两腿腾空。橙色舞者在同一时刻摆腿，左手腕却高了一截。两套姿态来自同一次重定向。算法到底保留了什么？</p>
     <p><strong>髋部轨迹按比例缩放，映射的关节继承旋转变化，关节之间的距离由目标骨架决定。</strong> 两条手臂长度不同，即使摆动的角度相同，手掌也会落在不同的位置。</p>
     <p>两个机器人展示的是 <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L1711-L1751"><code>RunRetargeter</code></a> 的输入和输出。我记录了模型空间下的关节变换，用关节位置和朝向绘制这两个机器人。两边使用相同的相机，并按各自的参考髋高归一化显示，这样就能排除文件尺度差异，直接比较身体比例。</p>
 </section>
@@ -96,11 +96,11 @@ FQuat OutRotation = RotationDelta * TargetInitialRotation;</code></pre>
 </section>
 <section id="code">
     <h2>复现这两段动作</h2>
-    <p>我使用了 <a href="https://github.com/AndrewChan2022/ikrigretarget/tree/07c6d53a089970bfd545c75aa5712774a6c33573">07c6d53</a> 版本的 <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/test/main.cpp#L573-L585">case_Flair()</a>。测试程序默认选择 <code>case_Flair2()</code>。在 <code>main</code> 中改选 <code>case_Flair()</code> 即可得到地板舞。第二段动作沿用这套映射，只替换动画文件。</p>
+    <p>我使用了 <a href="https://github.com/AndrewChan2022/ikrigretarget/tree/07c6d53a089970bfd545c75aa5712774a6c33573">07c6d53</a> 版本的 <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/test/main.cpp#L573-L585">case_Flair()</a>。测试程序默认选择 <code>case_Flair2()</code>。在 <code>main</code> 中改选 <code>case_Flair()</code> 即可得到地板舞。街舞沿用这套映射，只替换动画文件。</p>
     <pre><code>TestCase testCase = case_Flair();
 // 播放街舞时，取消下一行的注释。
 // testCase.srcAnimationFile = "Robot Hip Hop Dance.fbx";</code></pre>
-    <p>两次运行都使用 <code>Y_Bot.fbx</code> 作为源参考姿态，<code>3D_Avatar2_Rig_0723.fbx</code> 作为目标，<code>3D_Avatar2_Rig_0723_itpose.fbx</code> 作为目标参考姿态。地板舞输出 24 帧，每秒 24 帧。街舞输出 463 帧，每秒 30 帧。播放器默认用半速播放地板舞。</p>
+    <p>两次运行都使用 <code>Y_Bot.fbx</code> 作为源参考姿态，<code>3D_Avatar2_Rig_0723.fbx</code> 作为目标，<code>3D_Avatar2_Rig_0723_itpose.fbx</code> 作为目标参考姿态。街舞输出 463 帧，每秒 30 帧。地板舞输出 24 帧，每秒 24 帧。播放器默认以正常速度播放街舞，切换到地板舞时以半速播放。</p>
     <p>在 <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/test/src/ikrigretargetapi.cpp#L348-L394">FBX 循环</a> 中，紧接着 <code>RunRetargeter</code> 调用记录 <code>inpose</code> 和 <code>outpose</code>，即可得到上方动画使用的关节变换。正常导出流程会把结果转回关节局部空间和目标坐标系，再写入 FBX。</p>
-    <p><a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L733-L954">查看 FK 解码器</a> · <a href="/assets/ikrig/flair.mp4">地板舞 MP4</a> · <a href="/assets/ikrig/hip.mp4">街舞 MP4</a></p>
+    <p><a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L733-L954">查看 FK 解码器</a> · <a href="/assets/ikrig/hip.mp4">街舞 MP4</a> · <a href="/assets/ikrig/flair.mp4">地板舞 MP4</a></p>
 </section>

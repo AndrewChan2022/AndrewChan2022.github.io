@@ -21,7 +21,7 @@ nav_label: "Article sections"
 back: "Back to top"
 toc:
     - target: motion
-      label: "The hand contact"
+      label: "Comparing the clips"
     - target: mapping
       label: "Chain mapping"
     - target: space
@@ -38,9 +38,9 @@ toc:
       label: "Source and setup"
 ---
 <section id="motion">
-    <h2>Watch the supporting hand</h2>
+    <h2>Watch the dancers’ arms</h2>
     <p>You can find the C++ retargeter and the FBX files for both demos in <a href="https://github.com/AndrewChan2022/ikrigretarget"><strong>AndrewChan2022/ikrigretarget on GitHub</strong></a>.</p>
-    <p>Pause at <a href="#demo" data-pose="flair" data-frame="0">frame 0 of Flair</a>. The blue dancer balances on its hands with both legs in the air. The orange dancer swings its legs at the same instant, but its left wrist sits higher. Both poses came out of the same retargeting pass. What did the algorithm preserve?</p>
+    <p>Watch the dancers extend their arms in Hip-hop. Their timing matches even though the orange dancer has shorter arms. Now switch to the second clip and pause at <a href="#demo" data-pose="flair" data-frame="0">frame 0 of Flair</a>. The blue dancer balances on its hands with both legs in the air. The orange dancer swings its legs at the same instant, but its left wrist sits higher. Both poses came out of the same retargeting pass. What did the algorithm preserve?</p>
     <p><strong>The hips follow a scaled path. Each mapped joint inherits a change in orientation. The target skeleton supplies the distances between joints.</strong> With different arm lengths, the same swing can put the two hands in different places.</p>
     <p>The two robots visualize the input and output of <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L1711-L1751"><code>RunRetargeter</code></a>. I recorded the joint transforms in model space and drew simple articulated bodies around them. The same camera shows both rigs. Their reference hip heights set the display scale, so a difference in file units cannot hide a difference in proportions.</p>
 </section>
@@ -97,11 +97,11 @@ FQuat OutRotation = RotationDelta * TargetInitialRotation;</code></pre>
 </section>
 <section id="code">
     <h2>Reproduce the two clips</h2>
-    <p>I used <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/test/main.cpp#L573-L585">case_Flair()</a> at revision <a href="https://github.com/AndrewChan2022/ikrigretarget/tree/07c6d53a089970bfd545c75aa5712774a6c33573">07c6d53</a>. The test program selects <code>case_Flair2()</code> by default. Change the selection in <code>main</code> to <code>case_Flair()</code> for the floor move. For the second clip, keep the mapping and replace only the animation file.</p>
+    <p>I used <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/test/main.cpp#L573-L585">case_Flair()</a> at revision <a href="https://github.com/AndrewChan2022/ikrigretarget/tree/07c6d53a089970bfd545c75aa5712774a6c33573">07c6d53</a>. The test program selects <code>case_Flair2()</code> by default. Change the selection in <code>main</code> to <code>case_Flair()</code> for the floor move. For Hip-hop, keep the mapping and replace only the animation file.</p>
     <pre><code>TestCase testCase = case_Flair();
 // For the hip-hop clip, uncomment the following line.
 // testCase.srcAnimationFile = "Robot Hip Hop Dance.fbx";</code></pre>
-    <p>Both runs use <code>Y_Bot.fbx</code> as the source reference, <code>3D_Avatar2_Rig_0723.fbx</code> as the target and <code>3D_Avatar2_Rig_0723_itpose.fbx</code> as its reference. The processor produced 24 frames at 24 fps for Flair and 463 at 30 fps for Hip-hop. The player starts Flair at half speed.</p>
+    <p>Both runs use <code>Y_Bot.fbx</code> as the source reference, <code>3D_Avatar2_Rig_0723.fbx</code> as the target and <code>3D_Avatar2_Rig_0723_itpose.fbx</code> as its reference. The processor produced 463 frames at 30 fps for Hip-hop and 24 frames at 24 fps for Flair. The player opens with Hip-hop at normal speed and plays Flair at half speed.</p>
     <p>In the <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/test/src/ikrigretargetapi.cpp#L348-L394">FBX loop</a>, capture <code>inpose</code> and <code>outpose</code> just after the call to <code>RunRetargeter</code>. These are the transforms used for the figures above. The normal export path converts the result back to local joint transforms and the target coordinate system for writing to FBX.</p>
-    <p><a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L733-L954">Read the FK decoder</a> · <a href="/assets/ikrig/flair.mp4">Flair MP4</a> · <a href="/assets/ikrig/hip.mp4">Hip-hop MP4</a></p>
+    <p><a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L733-L954">Read the FK decoder</a> · <a href="/assets/ikrig/hip.mp4">Hip-hop MP4</a> · <a href="/assets/ikrig/flair.mp4">Flair MP4</a></p>
 </section>

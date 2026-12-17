@@ -10,7 +10,7 @@ const clips = {
     flair: {fps: 24, count: 24, speed: 0.5, image: "poster.jpg"},
     hip: {fps: 30, count: 463, speed: 1, image: "hip.jpg"}
 };
-let selected = "flair";
+let selected = choices[0].dataset.clip;
 let pendingFrame = 0;
 let resumeWhenVisible = false;
 
@@ -146,6 +146,6 @@ const observer = new IntersectionObserver(function (entries)
 movie.controls = false;
 movie.muted = true;
 document.querySelector(".transport").hidden = false;
-chooseClip("flair", 0, !reduceMotion.matches);
+chooseClip(selected, 0, !reduceMotion.matches);
 observer.observe(movie);
 trackFrame();
