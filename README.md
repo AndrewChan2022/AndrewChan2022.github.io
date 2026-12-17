@@ -4,7 +4,7 @@
 
 ### [One Motion, Two Skeletons: How Animation Retargeting Works](https://andrewchan2022.github.io/ikrigretarget/)
 
-17 December 2026 · Animation and C++ · [中文原文](https://andrewchan2022.github.io/ikrigretarget/zh/)
+17 December 2026 · Animation and C++ · [中文版](https://andrewchan2022.github.io/ikrigretarget/zh/)
 
 Watch a dance transfer from a 65-joint rig to a 112-joint rig. Scrub through two clips, explore how three spine joints drive five, and see why a shorter arm can miss the floor.
 
