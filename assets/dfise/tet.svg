@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 255" fill="none">
+    <g stroke="#17233d" stroke-width="2.4" stroke-linejoin="round">
+        <path d="M65 213 202 34 335 213Z" fill="#e6eeff"/>
+        <path d="M202 34 335 213 448 119Z" fill="#c4d8ff"/>
+        <path d="M65 213 448 119" stroke-dasharray="6 5"/>
+    </g>
+    <g fill="#17233d">
+        <circle cx="65" cy="213" r="6"/>
+        <circle cx="335" cy="213" r="6"/>
+        <circle cx="448" cy="119" r="6"/>
+        <circle cx="202" cy="34" r="6"/>
+    </g>
+    <g font-family="Consolas, monospace" font-size="22" fill="#17233d" text-anchor="middle">
+        <text x="42" y="223">0</text>
+        <text x="355" y="231">1</text>
+        <text x="471" y="124">2</text>
+        <text x="202" y="20">3</text>
+        <g fill="#2149ca" font-size="20">
+            <text x="200" y="238">e0</text>
+            <text x="211" y="163">e1</text>
+            <text x="110" y="115">e2</text>
+            <text x="411" y="185">e3</text>
+            <text x="288" y="117">e4</text>
+            <text x="335" y="64">e5</text>
+        </g>
+    </g>
+</svg>

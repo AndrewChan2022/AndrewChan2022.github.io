@@ -2,6 +2,12 @@
 
 ## Blog
 
+### [Building DFise Mesh Adjacency Lists with Scan-Then-Scatter](https://andrewchan2022.github.io/dfise-sts/)
+
+17 December 2026 · Mesh processing and C++ · [中文原文](https://andrewchan2022.github.io/dfise-sts/zh/)
+
+Two triangles share an edge. How do we give it a single ID without a global hash table? Follow the construction from triangle meshes to tetrahedra, with both C++ source files.
+
 ### [Have LLM Companies Given Up on Long-Horizon Reasoning?](https://andrewchan2022.github.io/long-horizon-reasoning/)
 
 17 December 2026 · AI and planning

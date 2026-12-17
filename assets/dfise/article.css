@@ -1,0 +1,321 @@
+:root {
+    scroll-padding-top: 5rem;
+}
+
+header.mast {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    align-items: center;
+    padding: .75rem 0;
+    background: var(--paper);
+}
+
+.languages {
+    display: flex;
+    border: 1px solid var(--blue);
+    border-radius: 6px;
+}
+
+.languages a {
+    padding: .28em .8em;
+    font-size: 14px;
+}
+
+.languages [aria-current] {
+    color: white;
+    background: var(--blue);
+}
+
+nav {
+    top: 5rem;
+    max-height: calc(100vh - 6rem);
+    overflow: auto;
+}
+
+.hero {
+    margin-top: 2rem;
+}
+
+h1 {
+    font-size: clamp(40px, 5.2vw, 65px);
+    line-height: 1.08;
+}
+
+:lang(zh-Hans) :is(h1, h2, .lead) {
+    font-family: Georgia, "Songti SC", SimSun, serif;
+    letter-spacing: -.02em;
+    line-height: 1.3;
+}
+
+:lang(zh-Hans) h1 {
+    font-size: clamp(31px, 4.3vw, 54px);
+}
+
+:lang(zh-Hans) h1 em {
+    font-style: normal;
+}
+
+.lead {
+    font-size: clamp(21px, 2.2vw, 28px);
+}
+
+.prose {
+    overflow-wrap: anywhere;
+}
+
+mark {
+    background: #ffeba1;
+    color: inherit;
+    padding: .05em .12em;
+}
+
+code, pre, .flow, .passes dt, .downloads span {
+    font-family: Consolas, "Courier New", monospace;
+}
+
+code, .flow {
+    font-size: .92em;
+    color: #18368f;
+}
+
+pre {
+    background: #162540;
+    color: #eaf0ff;
+    border-radius: 6px;
+    padding: 1.25rem;
+    overflow-x: auto;
+    line-height: 1.55;
+    font-size: 15px;
+    tab-size: 4;
+}
+
+pre code {
+    color: inherit;
+    font-size: inherit;
+}
+
+.passes {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    margin: 1.4rem 0;
+}
+
+.passes dt, .passes dd {
+    margin: 0;
+    padding: .7rem 0;
+    border-top: 1px solid var(--rule);
+}
+
+.passes dt {
+    color: var(--blue);
+    font-weight: bold;
+}
+
+aside, blockquote {
+    border-left: 3px solid var(--blue);
+    padding-left: 1rem;
+    color: var(--dim);
+    font-size: .91rem;
+}
+
+aside {
+    margin: 1.6rem 0;
+}
+
+aside strong {
+    color: var(--ink);
+}
+
+figure {
+    background: white;
+    padding: .8rem;
+    border: 1px solid var(--rule);
+}
+
+figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+figure a {
+    display: block;
+    cursor: zoom-in;
+}
+
+figcaption, caption {
+    color: var(--dim);
+    font: 15px/1.4 "Segoe UI", system-ui, sans-serif;
+    letter-spacing: 0;
+    margin: .7rem 0 0;
+    text-align: center;
+}
+
+.plates, .discussion, .downloads {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1.6rem 0;
+}
+
+.plates figure, .discussion figure, blockquote, blockquote p:last-child {
+    margin: 0;
+}
+
+.discussion {
+    grid-template-columns: 42% 1fr;
+}
+
+.discussion figure {
+    padding: 0;
+    overflow: hidden;
+    max-width: 340px;
+}
+
+.buckets {
+    display: grid;
+    grid-template-columns: 16fr 11fr 22fr 20fr 10fr 21fr;
+    border: 1px solid var(--ink);
+    text-align: center;
+    font: 14px/3.5 Consolas, monospace;
+}
+
+.buckets span {
+    background: #ddf6ea;
+    padding-inline: .15em;
+    white-space: nowrap;
+}
+
+.buckets span + span {
+    border-left: 1px solid var(--ink);
+}
+
+.buckets span:nth-child(2) {
+    background: #ffe4e4;
+}
+
+.buckets span:nth-child(3) {
+    background: #fff2ca;
+}
+
+.buckets span:nth-child(4) {
+    background: #e9e3ff;
+}
+
+.buckets span:nth-child(5) {
+    background: #c4f5f7;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+    margin: 1.5rem 0;
+}
+
+caption {
+    text-align: left;
+    margin: 0 0 .5em;
+}
+
+td, th {
+    border-bottom: 1px solid var(--rule);
+    text-align: right;
+    padding: .65rem .35rem;
+}
+
+th:first-child {
+    text-align: left;
+}
+
+thead {
+    background: #edf1fc;
+}
+
+.downloads a {
+    border-top: 2px solid var(--blue);
+    padding: .8rem 0;
+    text-decoration: none;
+}
+
+.downloads span {
+    display: block;
+    font-weight: 700;
+}
+
+.downloads small {
+    color: var(--dim);
+}
+
+.downloads a:hover span {
+    text-decoration: underline;
+}
+
+@media (max-width: 700px) {
+    h1 {
+        font-size: clamp(32px, 9.3vw, 50px);
+    }
+
+    .buckets {
+        font-size: clamp(9px, 1.95vw, 13px);
+        grid-template-columns: 1fr .85fr 1.3fr 1.2fr .85fr 1.2fr;
+    }
+
+    .discussion, .downloads {
+        grid-template-columns: 1fr;
+    }
+
+    .discussion figure {
+        margin-inline: auto;
+    }
+
+    .downloads {
+        gap: 0;
+    }
+
+    table {
+        font-size: .87rem;
+    }
+}
+
+@media (max-width: 520px) {
+    time {
+        display: none;
+    }
+
+    .plates {
+        grid-template-columns: 1fr;
+    }
+
+    figure {
+        padding: .4rem;
+    }
+
+    .buckets {
+        grid-template-columns: repeat(6, 1fr);
+        font-family: Arial, sans-serif;
+        font-size: 2.65vw;
+    }
+
+    .passes {
+        grid-template-columns: 4.4rem 1fr;
+    }
+}
+
+@media print {
+    header.mast {
+        position: static;
+    }
+
+    .languages {
+        display: none;
+    }
+
+    pre {
+        white-space: pre-wrap;
+        color: black;
+        background: transparent;
+    }
+}

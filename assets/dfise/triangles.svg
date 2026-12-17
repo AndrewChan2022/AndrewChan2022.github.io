@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 326" fill="none">
+    <defs>
+        <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+            <circle cx="8" cy="8" r="1" fill="#c6cee0"/>
+        </pattern>
+        <g id="node">
+            <circle r="7" fill="#faf9f5" stroke="#17233d" stroke-width="3"/>
+        </g>
+    </defs>
+    <rect x="10" width="480" height="222" fill="url(#dots)"/>
+    <g stroke-linejoin="round" stroke-width="2.5" stroke="#17233d">
+        <path d="M66 169 199 39 302 187Z" fill="#dce6ff"/>
+        <path d="M199 39 302 187 434 57Z" fill="#fae4cb"/>
+        <path d="M199 39 302 187" stroke="#2149ca" stroke-width="6"/>
+    </g>
+    <use href="#node" x="66" y="169"/>
+    <use href="#node" x="199" y="39"/>
+    <use href="#node" x="302" y="187"/>
+    <use href="#node" x="434" y="57"/>
+    <g font-family="Consolas, monospace" fill="#17233d" text-anchor="middle" font-size="21">
+        <text x="44" y="177">0</text>
+        <text x="199" y="20">1</text>
+        <text x="302" y="217">2</text>
+        <text x="456" y="64">3</text>
+        <text x="181" y="137" font-size="18" fill="#2149ca">T₀</text>
+        <text x="318" y="94" font-size="18" fill="#a14c11">T₁</text>
+        <path d="M33 254h174v53H33Z" fill="#dce6ff"/>
+        <path d="M207 254h174v53H207Z" fill="#fae4cb"/>
+        <path d="M381 254h87v53H381Z" fill="#c6ebdf"/>
+        <path d="M33 254h435v53H33ZM207 254v53M381 254v53" fill="none" stroke="#17233d" stroke-width="1.6"/>
+        <path d="M120 254v53M294 254v53" stroke="#69748c" stroke-dasharray="4 4"/>
+        <g font-size="16" text-anchor="start" fill="#505f79">
+            <text x="33" y="245">v₀</text>
+            <text x="207" y="245">v₁</text>
+            <text x="381" y="245">v₂</text>
+        </g>
+        <text x="76" y="287">0,1</text>
+        <text x="163" y="287">0,2</text>
+        <text x="250" y="287" fill="#2149ca" font-weight="bold">1,2</text>
+        <text x="337" y="287">1,3</text>
+        <text x="424" y="287">2,3</text>
+    </g>
+</svg>

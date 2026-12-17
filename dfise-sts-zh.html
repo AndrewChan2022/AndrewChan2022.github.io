@@ -1,0 +1,212 @@
+---
+layout: dfise
+permalink: /dfise-sts/zh/
+lang: "zh-Hans"
+title: "使用STS范式优化DFise文件邻接表构建"
+heading: "使用 STS 范式优化<em>DFise 文件邻接表构建</em>"
+published_label: "2026 年 12 月 17 日"
+category_label: "网格处理 / C++"
+nav_label: "文章目录"
+description: "使用 Scan-Then-Scatter 范式、CSR 虚拟 bucket 和局部排序，构建 DFise 文件的边、面邻接表。附完整 C++ 代码。"
+diagram: "两个三角形共享边 (1, 2)。按较小的顶点编号分桶，去重后的五条边分布在三个非空桶中。"
+lead: "<strong>先扫后散，随机写变顺序灌。</strong><br>五步走，局部性拉满，无锁并行更快。"
+back: "回到顶部"
+toc:
+    - target: sts
+      label: "STS 模式"
+    - target: locality
+      label: "数据局部性"
+    - target: hash
+      label: "hash 是毒药"
+    - target: triangles
+      label: "2D 三角网格"
+    - target: tetrahedra
+      label: "3D 四面体网格"
+    - target: neighbors
+      label: "利用 cell-cell 关系"
+    - target: conclusion
+      label: "结论"
+    - target: source
+      label: "完整代码"
+---
+<section id="sts">
+    <h2>STS 模式</h2>
+    <p>STS 模式是 <strong>Scan-Then-Scatter</strong> 范式。由小彭老师提出，柯景耀命名的一种高性能网格邻接表生成范式。</p>
+    <h3>原理</h3>
+    <p>把一个复杂任务拆分成多遍的简单任务。定义任务 key，把数据分割为多个大小相似并且很小的 bucket。</p>
+    <p>这里的 bucket 是个虚拟的 bucket，<mark>是 CSR 结构中数组中连续的一段</mark>，不是像 hash map 一样真正的 bucket。</p>
+    <figure><div class="buckets"><span>bucket1</span><span>bucket2</span><span>bucket3</span><span>bucket4</span><span>bucket5</span><span>bucket6</span></div><figcaption>Virtual bucket inside array</figcaption></figure>
+    <p>进行多遍处理，分割处理并收集，这是常见的 pass。</p>
+    <ul>
+        <li><b>Counting pass</b> 负责扫描个数。</li>
+        <li><b>Prefix scan pass</b> 负责计算偏移。</li>
+        <li><b>Distribute/Scatter pass</b> 负责 emit element。</li>
+        <li><b>Process pass</b> 并行局部处理，非常适合 GPU 并行，只需要关注局部性，包括排序和去重。</li>
+        <li><b>Compact pass</b> 对去重后的 bucket 进行 compact，只需要 counting 和计算 compactOffset 即可，不需要真正的 compact。</li>
+        <li><b>Gather pass</b> 负责对结果收集。比如分配 id，compactOffset 就是每个 bucket 中的 base_id。</li>
+    </ul>
+    <h3>详细的 Multi-pass rule</h3>
+    <p><strong>Generate → Count → Scan → Scatter → Local process → Global finalize</strong></p>
+    <dl class="passes">
+        <dt>Pass 0</dt><dd>定义 ownership、key partition 和 CSR 数据结构。每个元素归谁？如何把重复项集中在一起？</dd>
+        <dt>Pass 1</dt><dd>Counting pass。对每个 producer 执行 <code>count[bucket]++</code>。</dd>
+        <dt>Pass 2</dt><dd>Prefix scan。计算 offset。</dd>
+        <dt>Pass 3</dt><dd>Distribute / scatter / emit pass。将元素写入对应的 CSR bucket。</dd>
+        <dt>Pass 4</dt><dd>Local processing。排序、去重、压缩，构建局部邻接表。</dd>
+        <dt>Pass 5</dt><dd>Compact pass。统计每个 bucket 去重后的元素个数，对计数做 prefix scan。现在 compactOffset 是每个 bucket 的 base_id。</dd>
+        <dt>Pass 5</dt><dd>Gathering pass。分配 id，压紧数组，建立交叉链接。</dd>
+    </dl>
+    <p>这里是代码中的注释，文末会有<a href="#source">完整的源代码</a>。</p>
+    <pre><code>// we use STS"scan then scatter" pattern.
+// ie. one big alg split to many pass.
+// counting pass,  count number per bucket,
+// perfix pass,  count bucket offset in CSR data structure.
+// scatter pass,  emit data to each bucket.
+// local sort pass, parallel local sort each bucket, and count compact size.
+// compact pass, prefix compact size to offset, offset is baseid of each bucket
+// gather pass, assign global id, and fill other data structure.</code></pre>
+    <aside><strong>编注</strong>　原文将 compact 和 gather 都标为 Pass 5。C++ 实现中，计数和写入位置的更新使用了原子自增。</aside>
+</section>
+<section id="locality">
+    <h2>预备知识：数据局部性</h2>
+    <h3>内存读写连续性</h3>
+    <p>无 cache 情况下，连续内存读是碎片读的 <mark>10 倍</mark>。原因是一次读取一个 cache line 的数据到 cache，因此后续的读取直接从 cache 取。1 memory read + 10 more cache reads。</p>
+    <p>如果数据已经在 cache，速度会更快，一般会快 <mark>100 倍</mark>。</p>
+    <p><b>L3 cache</b>　10×　 <b>L2 cache</b>　50×　 <b>L1 cache</b>　300×</p>
+    <div class="plates"><figure><a href="/assets/dfise/strided.png"><img loading="lazy" width="698" height="344" src="/assets/dfise/strided.png" alt="按列跨步读写。"></a><figcaption>慢</figcaption></figure><figure><a href="/assets/dfise/contiguous.png"><img loading="lazy" width="698" height="344" src="/assets/dfise/contiguous.png" alt="连续读写一行。"></a><figcaption>快 10 倍</figcaption></figure></div>
+    <h3>使用 cache 中转保证连续性</h3>
+    <p>矩阵转置无法连续，可以使用 cache 上一个临时内存做中转，连续读到 cache，然后 cache 里面转置，然后写到目标。</p>
+    <div class="plates"><figure><a href="/assets/dfise/transpose.png"><img loading="lazy" width="754" height="373" src="/assets/dfise/transpose.png" alt="直接将列转成行。"></a><figcaption>直接转置，慢</figcaption></figure><figure><a href="/assets/dfise/tiled.png"><img loading="lazy" width="824" height="409" src="/assets/dfise/tiled.png" alt="在局部内存中转置数据块，再写出。"></a><figcaption>使用 cache 中转，更快</figcaption></figure></div>
+    <h3>CSR 结构</h3>
+    <p>CSR（Compressed Sparse Row）是用来保证稀疏数据结构的局部性。举个例子，对一个 Face 顶点个数不固定的 Face 数组，比如可以是一个 triangle、一个 quad，或者一个 polygon。</p>
+    <p>Vector of vector 会导致大量的内存碎片。而使用 CSR 结构，两个数组。</p>
+    <ul>
+        <li>一个为 Offset 数组，指向 face 第一个 vertex id 在 faces 数组中的偏移。</li>
+        <li>一个为 Flatten 的 id 列表数组。存储所有 face 的 vertex id 列表。</li>
+    </ul>
+    <pre><code>struct Mesh
+{
+    // vector of vector is very bad idiom
+    std::vector&lt;std::vector&lt;Index&gt;&gt; faces;
+};
+
+struct CSRMesh
+{
+    std::vector&lt;Index&gt; offset;
+    std::vector&lt;Index&gt; faces;
+};</code></pre>
+    <p>这是 VTK 的例子，vtkCellTypes 会有个 offset 指向 vtkCellArray，这个 array 就是 pointId 列表。</p>
+    <figure><a href="/assets/dfise/vtk.png"><img loading="lazy" width="949" height="1136" src="/assets/dfise/vtk.png" alt="VTK 示意图，cell 通过 offset 找到 pointId 列表。"></a></figure>
+    <h3>Cache 数据复用</h3>
+    <p>一个在 GPU 上做的卷积，在内存连续的情况下，会比较快，同时因为不断重复使用 cache 中的数据，所以会有更多的性能提高。这里最多到接近 100 倍。</p>
+    <ul>
+        <li><b>连续读</b>。多次读取共享一个 cache line，大概 10 倍性能提高。</li>
+        <li><b>cache 复用</b>。后续操作继续重复使用 cache 中的数据。</li>
+    </ul>
+    <p>也就是一次 cache line 的读取，可能会被使用上百次，性能提高明显。</p>
+    <div class="plates"><figure><a href="/assets/dfise/convolution.png"><img loading="lazy" width="1090" height="509" src="/assets/dfise/convolution.png" alt="经典二维卷积。"></a><figcaption>二维卷积</figcaption></figure><figure><a href="/assets/dfise/separable.png"><img loading="lazy" width="668" height="268" src="/assets/dfise/separable.png" alt="分为水平和垂直两个 pass 的卷积。"></a><figcaption>可分离卷积</figcaption></figure></div>
+    <figure><a href="/assets/dfise/throughput.png"><img loading="lazy" width="1084" height="688" src="/assets/dfise/throughput.png" alt="曲线末端垂直 pass 达到 1.95 Gpix/s，水平 pass 达到 29 Mpix/s。"></a></figure>
+</section>
+<section id="hash">
+    <h2>hash 是毒药</h2>
+    <p>hash 虽然理论上是 O(1) 的效率，但是非常慢。</p>
+    <ul>
+        <li>插入慢。相对于数组，慢 100 倍。</li>
+        <li>查询慢。相对于数组，慢 10 倍。</li>
+        <li>内存碎片化非常严重。</li>
+        <li>非常难于并行，即使有并行的 hash 和 GPU 版的 hash，性能也会比较差。GPU 版 hash 插入性能慢 1,000 倍，GPU 版 hash 查询性能慢 100 倍。</li>
+    </ul>
+    <p>解决办法就是使用 STS 变为多遍操作。数据局部性很好，能很好地并行。</p>
+    <aside><strong>编注</strong>　缓存和 hash 的性能倍数沿用原文估算。原文未给出这些比较所用的硬件配置、网格规模和测试方法。</aside>
+</section>
+<section id="triangles">
+    <h2>2D mesh 邻接表的建立</h2>
+    <p>我们有个 2D mesh，每个单元是个三角形，并且有个 label 定义材料属性。我们想构建邻接表，包括 face 到 edge 的关系、edge 到 vertex 的关系，并定义 edge 类型 i、f、e。</p>
+    <ul>
+        <li><code>i</code>　被两个三角形共享，并且其 label 一致。</li>
+        <li><code>f</code>　被两个三角形共享，并且其 label 不一致。</li>
+        <li><code>e</code>　只有一个三角形使用。</li>
+    </ul>
+    <div class="discussion"><figure><a href="/assets/dfise/mesh.png"><img loading="lazy" width="594" height="883" src="/assets/dfise/mesh.png" alt="红、橙、蓝三个材料区域的三角网格。"></a></figure><blockquote><p>你的 mesh 里只有 face 和 vert 咯。也就是说你的 edge 目前是两个 vert 的二元组，没有单一的 index。但是 vert 的下标，你是有的，只是没有 edge 下标。</p><p>原来是个分配下标的活。prefix scan 呗，GPU 分配下标。</p><p>首先你算出每个顶点的度数，然后 scan 这个度数数组。然后把 edge 中最小下标的那个 vert，去查找 scan 后的数组。按照度数中的序号加上，就得到了 edge 下标。</p></blockquote></div>
+    <h3>简单的做法</h3>
+    <p>为边 <code>edge_key&lt;vertid0, vertid1&gt;</code> 定义一个 hash map。可以用 <code>std::unordered_map</code>，或者其他第三方库的 hash map。</p>
+    <pre><code>std::unordered_map&lt;edge_key, std::pair&lt;cell_id, edge_id&gt;&gt;</code></pre>
+    <p>遍历三角形，在 hash map 中查询每条边。插入新的 edge 到 hash map 中，并生成 edge_id。这样遍历完，edge 表和 edge_id 都生成了，face 到 edge id 的表也建好了，edge 类型也定义好了。</p>
+    <p>但是当数据量大的时候，hash 插入数据会变得非常慢。数据量越大，性能变坏的程度越高。</p>
+    <h3>我们采用 STS 范式</h3>
+    <p>定义虚拟 bucket 分割的 key，这里我们选择 vertex 为 key。</p>
+    <ol>
+        <li><b>Counting pass</b> 遍历三角形，统计每个 vertex 的三角形个数。</li>
+        <li><b>Prefix scan pass</b> 计算每个 vertex 在 CSR 结构中的 offset。</li>
+        <li><b>Scatter/distribute/emit pass</b> 扫描三角形，并把 edge 数据写入到各个 bucket 中。</li>
+        <li><b>Local sort pass</b> 对每个 bucket 进行局部排序、去重，并计算 compact 后的个数。</li>
+        <li><b>Compact pass</b> 计算去重后 CSR 结构的个数和 compactOffset，这个就是每个 bucket 的 baseid。</li>
+        <li><b>Gather pass</b> 根据 bucket 的 baseid 为 bucket 中的每个元素分配全局 id。</li>
+    </ol>
+    <p>这里最耗时的是 <strong>emit</strong> 和 <strong>local sort pass</strong>。Emit pass 是读连续，写没那么连续。因为 <code>&lt;vertex id 0, vertex id 1&gt;</code> 中，vid0 就是 bucket 的索引，所以这个值我们可以省略，只保存 vertex id 1。</p>
+    <p>Local sort pass 这一步的操作比较多，但是数据局部性又非常非常好，所以我们采用 TBB 并行或者 GPU 上并行。</p>
+    <aside><strong>编注</strong>　按较小端点分桶时，分配空间要统计每个顶点实际接收的边记录数。以开头的示意图为例，三角形 (0, 1, 2) 向顶点 0 的桶写入两条，向顶点 1 的桶写入一条，向顶点 2 的桶写入零条。下文的四面体代码按这个规则计数。</aside>
+</section>
+<section id="tetrahedra">
+    <h2>3D mesh 邻接表的建立</h2>
+    <p>3D mesh 要复杂得多。除了 <code>edge_key&lt;vid0, vid1&gt;</code> 这个外，还有 <code>face_key&lt;edgeid0, edgeid1, edgeid2&gt;</code>。所以我们要做两遍 STS 范式。</p>
+    <h3>PHASE 1　建立唯一的边（vertex-anchored CSR）</h3>
+    <p>Bucket key 为 vertex。Scatter pass 中每个 edge 的内容为 <code>&lt;v1, cell, <mark>localEdgeIdInCell</mark>&gt;</code>。</p>
+    <p><span class="flow">Count → Prefix scan → Scatter → Local sort → Compact → Gather</span></p>
+    <h3>PHASE 2　建立唯一的面（edge-anchored CSR）</h3>
+    <p>Bucket key 为 edge。Scatter pass 中每个 face 的内容为 <code>&lt;e1, e2, cell, <mark>localFaceIdInCell</mark>&gt;</code>。</p>
+    <p><span class="flow">Count → Prefix scan → Scatter → Local sort → Compact → Gather</span></p>
+    <p>注意，这里 emit 的内容，由于 v0 和 e0 是 bucket 的 key，所以不需要。这里的 bucket 是虚拟的 bucket，是 CSR 数组里面虚拟的一段内容，并不是像 hash map 一样真正的 bucket。</p>
+    <p><mark>Local id</mark> 是这个 edge 或 face 在 tet 中的编号，我们的编号和表如下。</p>
+    <figure><img width="520" height="255" src="/assets/dfise/tet.svg" alt="四面体顶点 0 到 3、边 e0 到 e5 的局部编号。"><figcaption>面 i 与顶点 i 相对。</figcaption></figure>
+    <pre><code>// === TET ===
+static constexpr int8_t TetEdges[6][2] = {
+    {0,1},  // e0
+    {0,2},  // e1
+    {0,3},  // e2
+    {1,2},  // e3
+    {1,3},  // e4
+    {2,3}   // e5
+};
+
+static constexpr int8_t TetFacesByEdge[4][3] = {
+    {  4, -6, -4 }, // opposite v0, face 0: (1,3,2)
+    {  1,  5, -3 }, // opposite v1, face 1: (0,2,3)
+    {  2, -5, -1 }, // opposite v2, face 2: (0,3,1)
+    {  0,  3, -2 }  // opposite v3, face 3: (0,1,2)
+};</code></pre>
+    <aside><strong>编注</strong>　按头文件中的约定，反向边记为 <code>−eid − 1</code>。例如 <code>−6</code> 表示沿反向走边 5，即从顶点 3 到顶点 2。</aside>
+</section>
+<section id="neighbors">
+    <h2>3D mesh 更快的方法</h2>
+    <p>我们在 mesh 生成的时候已经有了 cell-cell 的关系了，有了这个关系，其实我们可以更快地建立。整个流程是倒过来的。</p>
+    <ul>
+        <li><b>PHASE 1　扫描 cell 建立 face id。</b> 由 cell-cell 关系生成 face id，这一步几乎是不消耗时间的。</li>
+        <li><b>PHASE 2　扫描 face 建立 edge id。</b> 基本上和第一种方法类似。</li>
+    </ul>
+    <table>
+        <caption>两种方法的时间比例</caption>
+        <thead>
+            <tr><th scope="col">方法</th><th scope="col">边</th><th scope="col">面</th><th scope="col">合计</th></tr>
+        </thead>
+        <tbody>
+            <tr><th scope="row">第一种方法，先边后面</th><td>1</td><td>2</td><td>3</td></tr>
+            <tr><th scope="row">第二种方法，先面后边</th><td>1</td><td>0</td><td>1</td></tr>
+        </tbody>
+    </table>
+    <p>所以总体时间是第一种方法的 3 倍。这个暂时还没实现。</p>
+    <aside><strong>编注</strong>　上句保留原文。按表中比例，第一种方法合计 3，第二种合计 1，因此第二种的耗时应为第一种的 <strong>1/3</strong>，即预期有 <strong>3 倍加速</strong>，与下文结论一致。<code>BuildLinkFromNeighbors</code> 目前只有注释。</aside>
+</section>
+<section id="conclusion">
+    <h2>结论</h2>
+    <ul>
+        <li>采用 STS 方法一般会达到 hash 方法的 20 倍以上。</li>
+        <li>如果 CPU 核数更多，或者 GPU 上实现，则会提高更多。</li>
+        <li>如果已经有 cell-cell 关系，则还可以提升 3 倍。</li>
+    </ul>
+</section>
+<section id="source">
+    <h2>完整代码</h2>
+    <p>以下为两份原始文件。实现使用了 TBB，头文件沿用项目内的路径 <code>&lt;geometry/MIRGen/Database/DFiseBuilder.h&gt;</code>。</p>
+    <div class="downloads"><a download href="/assets/dfise/DFiseBuilder.h"><span>DFiseBuilder.h</span><small>头文件 ↓</small></a><a download href="/assets/dfise/DFiseBuilder.cpp"><span>DFiseBuilder.cpp</span><small>实现文件 ↓</small></a></div>
+</section>
