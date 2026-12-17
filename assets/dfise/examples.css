@@ -1,0 +1,87 @@
+figure.highlight {
+    position: relative;
+    margin: 1rem 0 1.9rem;
+    padding: 0;
+    border: 0;
+    background: #162540;
+    color: #edf3ff;
+    overflow: hidden;
+}
+
+figure.highlight pre {
+    margin: 0;
+    border-radius: 0;
+    padding: 1rem;
+}
+
+.example-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .5rem 1rem;
+    font: 14px/1.5 Consolas, monospace;
+    color: #bfceed;
+    border-bottom: 1px solid #3a4b66;
+}
+
+.example-tools button {
+    font: 600 14px/1.4 "Segoe UI", system-ui, sans-serif;
+    border: 1px solid #8397b9;
+    color: #fff;
+    background: transparent;
+    border-radius: 4px;
+    padding: .32em .85em;
+    cursor: pointer;
+}
+
+.example-tools button:hover, .example-tools button:focus-visible {
+    background: #30486f;
+}
+
+.highlight :is(.k, .kt, .kc, .kd, .kr, .kw, .cp) {
+    color: #8fd6ff;
+}
+
+.highlight :is(.s, .s1, .s2, .sc, .se) {
+    color: #a3ebc3;
+}
+
+.highlight :is(.mi, .mf, .mh, .il, .nf) {
+    color: #ffd291;
+}
+
+.highlight :is(.c, .c1, .cm, .cs) {
+    color: #abbfda;
+    font-style: italic;
+}
+
+@media (max-width: 700px) {
+    figure.highlight pre {
+        font-size: 13px;
+        padding: .8rem;
+    }
+
+    h1 {
+        font-size: clamp(30px, 8vw, 48px);
+    }
+
+    h2 {
+        overflow-wrap: anywhere;
+    }
+}
+
+@media print {
+    .example-tools {
+        display: none;
+    }
+
+    figure.highlight {
+        break-inside: auto;
+        overflow: visible;
+        background: transparent;
+    }
+
+    figure.highlight pre span {
+        color: black;
+    }
+}

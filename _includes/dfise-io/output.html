@@ -1,0 +1,22 @@
+{% highlight cpp %}{% raw %}
+// Vertices
+fmt::print(out, "  Vertices ({}) {{\n", vertices.size());
+ParallelWrite(vertices, 0, vertices.size(), out,
+    [&](std::back_insert_iterator<std::string> out, size_t n)
+    {
+        if (dimension == 2)
+        {
+            fmt::format_to(out, "    {:.15e} {:.15e}\n",
+                           vertices[n].coords[0],
+                           vertices[n].coords[1]);
+        }
+        else if (dimension == 3)
+        {
+            fmt::format_to(out, "    {:.15e} {:.15e} {:.15e}\n",
+                           vertices[n].coords[0],
+                           vertices[n].coords[1],
+                           vertices[n].coords[2]);
+        }
+    });
+fmt::print(out, "  }}\n\n");
+{% endraw %}{% endhighlight %}

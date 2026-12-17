@@ -1,0 +1,20 @@
+{% highlight cpp %}{% raw %}
+template <typename ParseOneLineFunc>
+static void ParallelParseElement(
+    const std::vector<std::string_view>& lines,
+    const ParseOneLineFunc& parseOneLine)
+{
+    const size_t nLines = lines.size();
+
+    tbb::parallel_for(
+        tbb::blocked_range<size_t>(0, nLines),
+        [&](const tbb::blocked_range<size_t>& r)
+        {
+            for (size_t i = r.begin(); i != r.end(); ++i)
+            {
+                auto& line = lines[i];
+                parseOneLine(line, i);
+            }
+        });
+}
+{% endraw %}{% endhighlight %}

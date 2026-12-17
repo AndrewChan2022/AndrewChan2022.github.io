@@ -1,0 +1,113 @@
+---
+layout: dfise
+permalink: /dfise-io/zh/
+code_examples: true
+lang: "zh-Hans"
+title: "DFise读写性能优化"
+heading: "DFise 读写<em>性能优化</em>"
+published_label: "2026 年 12 月 17 日"
+category_label: "文件读写 / C++"
+nav_label: "文章目录"
+description: "使用 string_view、fast_float 和 TBB 并行解析 DFise 文件中的顶点坐标，使用 fmt 分块并行转换、顺序写出。附 fast_parse.cpp。"
+illustration: "io.svg"
+diagram: "DFise 文本解析的相对耗时估算。读取文件、按行切分、解析浮点数的时间比约为 1∶10∶100。"
+lead: "<strong>IO 读、字符串解析、浮点数解析，时间比例的尺度大概是 1∶10∶100。</strong> 写文本文件时，主要耗时为浮点数转字符串。"
+back: "回到顶部"
+toc:
+    - target: reading
+      label: "DFise 解析"
+    - target: getline
+      label: "优化 std::getline"
+    - target: numbers
+      label: "浮点数解析"
+    - target: vertices
+      label: "并行 parse_line"
+    - target: writing
+      label: "DFise 写"
+    - target: ordered
+      label: "并行转换，顺序写 IO"
+    - target: source
+      label: "下载 fast_parse.cpp"
+---
+<section id="reading">
+    <h2>DFise 解析</h2>
+    <h3>概述</h3>
+    <p>文本文件解析主要有几个耗时间的部分。</p>
+    <ul>
+        <li>IO 读。</li>
+        <li>字符串解析 <code>std::getline()</code>。</li>
+        <li>每个 line 中浮点数的解析 <code>parse_line</code>。</li>
+    </ul>
+    <p>这三部分的耗时比例大概是 <strong>1∶10∶100</strong>。所以我们采用以下策略。</p>
+    <ul>
+        <li>先快速读取内容。</li>
+        <li>优化 getline，<mark>自己实现 getline</mark>。</li>
+        <li>优化 parse_line，<mark>并行 + fast_float</mark>。</li>
+    </ul>
+</section>
+<section id="getline">
+    <h2>优化 std::getline</h2>
+    <p>我们从以下几个方面优化 getline。</p>
+    <ul>
+        <li>自己写 getline 代替 <code>std::getline</code>，<strong>10 倍</strong>。</li>
+        <li>使用 <code>string_view</code> 代替 <code>string</code>，<strong>4 倍</strong>。string_view 是非常轻量级的 string，相当于 <code>std::pair&lt;const char*, size_t&gt;</code>。这个轻量级数据结构非常适合保存 CSR 结构中的 offset。</li>
+        <li>并行切分 line，预计可加速 <strong>5～10 倍</strong>。</li>
+        <li>并行解析 + string_view，方便后续流程并行。并行切分时将每行的 string_view 保存起来，相当于把 buffer 当作一个 CSR 结构，方便后续流程并行访问各行。</li>
+    </ul>
+    {% include dfise-io/lines.html %}
+    <aside><strong>编注</strong>　在 <a href="#source">fast_parse.cpp</a> 中，读取器将文件一次读入 buffer。string_view 引用这块内存，使用期间需保留原 buffer。并行切分行是针对超过 100 MB 文件的优化设想，下方示例仍按顺序收集各行的视图。</aside>
+</section>
+<section id="numbers">
+    <h2>用 fast_float 优化 parse_line</h2>
+    <ul>
+        <li>每个 line 的解析使用 <code>fast_float</code> 代替 <code>std::istringstream</code> 或者 <code>scanf</code>，<strong>20 倍</strong>。</li>
+        <li>并行解析，<strong>4 倍</strong>。</li>
+    </ul>
+    <aside><strong>编注</strong>　代码注释中的 <strong>80 倍</strong> 来自 20 × 4，指浮点数解析这一步。原文没有给出完整读写流程的耗时或硬件配置。</aside>
+    <h3>每行内容个数固定</h3>
+    <p>对有固定个数内容的 line，我们定义以下两个函数。</p>
+    {% include dfise-io/fixed.html %}
+    <h3>每行内容个数不固定</h3>
+    <p>对每行内容个数不固定的情况，我们分两遍解析。第一遍是轻量级的计数解析，方便分配 CSR 结构。第二遍是真正的解析。</p>
+    {% include dfise-io/dynamic.html %}
+    <h3>解析固定个数的浮点数</h3>
+    {% include dfise-io/floats.html %}
+    <h3>分配空间前统计 token 个数</h3>
+    {% include dfise-io/count.html %}
+</section>
+<section id="vertices">
+    <h2>并行 parse_line</h2>
+    <p>固定个数的解析，以读取 vertices 为例。先得到所有的 line_view，然后并行解析浮点数。</p>
+    {% include dfise-io/vertices.html %}
+    <h3>并行解析帮助函数</h3>
+    {% include dfise-io/parallel.html %}
+</section>
+<section id="writing">
+    <h2>DFise 写</h2>
+    <h3>概述</h3>
+    <p>文本文件写主要有几个耗时间的部分，IO 写、浮点转字符串。其中主要耗时为浮点转字符串。</p>
+    <p>所以我们采用以下策略。</p>
+    <ul>
+        <li>采用 fmt 快速浮点转字符串。</li>
+        <li>分成多个 chunk，每个 chunk 并行进行转换。</li>
+        <li>然后对每个 chunk 进行 IO 写操作。</li>
+    </ul>
+    <h3>fmt 快速格式化浮点</h3>
+    <p>采用 fmt 进行浮点转换。</p>
+    {% include dfise-io/format.html %}
+</section>
+<section id="ordered">
+    <h2>并行转换，顺序写 IO</h2>
+    <h3>并行写 Vertices</h3>
+    {% include dfise-io/output.html %}
+    <h3>并行写帮助函数</h3>
+    <p>每个 chunk 一个独立的字符串 buffer。各个 chunk 并行转换，全部转换完成后，再按 chunk 的顺序写入输出流。代码注释中给出的性能是直接串行写入输出流的 <strong>4 倍</strong>。</p>
+    {% include dfise-io/write.html %}
+    <aside><strong>编注</strong>　原代码注释同时写了 65536 和 4K。按实际表达式 <code>1 &lt;&lt; 12</code>，每个 chunk 为 <strong>4096 个元素</strong>。上方示例的注释按表达式标注。</aside>
+</section>
+<section id="source">
+    <h2>部分代码</h2>
+    <p>这里给出读取和解析每行数据的辅助代码，包括 <code>FastLineReader</code>、数值解析函数和顶点解析示例。主解析暂时还没有贴出来。写入部分的代码见上文。</p>
+    <div class="downloads"><a href="/assets/dfise/fast_parse.cpp" download><span>fast_parse.cpp</span><small>下载原始 C++ 文件 ↓</small></a></div>
+    <p>相关文章 · <a href="/dfise-sts/zh/">使用 STS 范式优化 DFise 文件邻接表构建</a></p>
+</section>

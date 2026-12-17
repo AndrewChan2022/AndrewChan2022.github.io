@@ -2,6 +2,12 @@
 
 ## Blog
 
+### [Faster DFise I/O with Parallel Parsing and Ordered Writes](https://andrewchan2022.github.io/dfise-io/)
+
+17 December 2026 · File I/O and C++ · [中文原文](https://andrewchan2022.github.io/dfise-io/zh/)
+
+Where does the time go when reading a text mesh? Follow a vertex from a zero-copy line view to a floating-point coordinate, then see how to format thousands of vertices in parallel while preserving file order.
+
 ### [Building DFise Mesh Adjacency Lists with Scan-Then-Scatter](https://andrewchan2022.github.io/dfise-sts/)
 
 17 December 2026 · Mesh processing and C++ · [中文原文](https://andrewchan2022.github.io/dfise-sts/zh/)

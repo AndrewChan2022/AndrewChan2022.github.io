@@ -1,0 +1,39 @@
+{% highlight cpp %}{% raw %}
+// Zero-copy access (FASTEST)
+bool getline(const char*& line_begin, const char*& line_end)
+{
+    if (cur_ >= end_)
+    {
+        return false;
+    }
+
+    line_begin = cur_;
+    line_end = cur_;
+
+    while (line_end < end_ && *line_end != '\n' && *line_end != '\r')
+    {
+        ++line_end;
+    }
+
+    cur_ = line_end;
+    while (cur_ < end_ && (*cur_ == '\n' || *cur_ == '\r'))
+    {
+        ++cur_;
+    }
+
+    return true;
+}
+
+// A lightweight, zero-copy view, like std::pair<const char*, size_t>.
+bool getline(std::string_view& line)
+{
+    const char* b;
+    const char* e;
+    if (!getline(b, e))
+    {
+        return false;
+    }
+    line = std::string_view(b, static_cast<size_t>(e - b));
+    return true;
+}
+{% endraw %}{% endhighlight %}

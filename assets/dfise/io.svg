@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 326">
+    <defs>
+        <pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse">
+            <circle cx="7" cy="7" r="4" fill="#dfe3ec"/>
+        </pattern>
+        <pattern id="data" width="14" height="14" patternUnits="userSpaceOnUse">
+            <circle cx="7" cy="7" r="5" fill="#2149ca"/>
+        </pattern>
+    </defs>
+    <g fill="url(#grid)">
+        <rect x="14" y="98" width="140" height="140"/>
+        <rect x="182" y="98" width="140" height="140"/>
+    </g>
+    <circle cx="21" cy="231" r="5" fill="#9e460e"/>
+    <g fill="#08716b">
+        <circle cx="189" cy="231" r="5"/>
+        <circle cx="203" cy="231" r="5"/>
+        <circle cx="217" cy="231" r="5"/>
+        <circle cx="231" cy="231" r="5"/>
+        <circle cx="245" cy="231" r="5"/>
+        <circle cx="259" cy="231" r="5"/>
+        <circle cx="273" cy="231" r="5"/>
+        <circle cx="287" cy="231" r="5"/>
+        <circle cx="301" cy="231" r="5"/>
+        <circle cx="315" cy="231" r="5"/>
+    </g>
+    <rect x="350" y="98" width="140" height="140" fill="url(#data)"/>
+    <g font-family="Georgia, serif" font-size="54" text-anchor="middle">
+        <text x="84" y="70" fill="#9e460e">1</text>
+        <text x="252" y="70" fill="#08716b">10</text>
+        <text x="420" y="70" fill="#2149ca">100</text>
+        <g fill="#8993a7" font-size="38">
+            <text x="168" y="63">:</text>
+            <text x="336" y="63">:</text>
+        </g>
+    </g>
+    <path d="M14 254h140m28 0h140m28 0h140" stroke="#a9b3c7"/>
+    <g font-family="Consolas, monospace" font-size="20" text-anchor="middle" fill="#17233d">
+        <text x="84" y="288">read</text>
+        <text x="252" y="288">getline</text>
+        <text x="420" y="288">parse_line</text>
+    </g>
+</svg>

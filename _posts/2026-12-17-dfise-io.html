@@ -1,0 +1,114 @@
+---
+layout: dfise
+permalink: /dfise-io/
+code_examples: true
+date: 2026-12-17 00:00:00 +0800
+lang: "en"
+title: "Faster DFise I/O with Parallel Parsing and Ordered Writes"
+heading: "Faster DFise I/O with <em>Parallel Parsing and Ordered Writes</em>"
+published_label: "17 December 2026"
+category_label: "File I/O / C++"
+nav_label: "Article sections"
+description: "Read DFise text meshes with zero-copy line views and fast_float, parse coordinates in parallel with TBB and use fmt to write chunks in order. Includes fast_parse.cpp."
+illustration: "io.svg"
+diagram: "Approximate relative time spent reading a DFise text file. Reading bytes takes 1 unit, splitting lines 10 and parsing floating-point values 100."
+lead: "<strong>Reading the bytes is the cheapest part.</strong> In our rough estimate, parsing the coordinates takes about 100 times as long. When writing the mesh, converting those coordinates back to text takes most of the time."
+back: "Back to top"
+toc:
+    - target: reading
+      label: "Reading DFise"
+    - target: getline
+      label: "Zero-copy line views"
+    - target: numbers
+      label: "Parsing numbers"
+    - target: vertices
+      label: "Parallel parsing"
+    - target: writing
+      label: "Writing DFise"
+    - target: ordered
+      label: "Ordered writes"
+    - target: source
+      label: "Download fast_parse.cpp"
+---
+<section id="reading">
+    <h2>Parsing a DFise file</h2>
+    <h3>Overview</h3>
+    <p>Three operations account for most of the time we spend parsing a text file.</p>
+    <ul>
+        <li>Read the file into memory.</li>
+        <li>Split the input into lines with <code>std::getline()</code>.</li>
+        <li>Parse the floating-point numbers on each line with <code>parse_line</code>.</li>
+    </ul>
+    <p>The time spent on these operations is roughly <strong>1∶10∶100</strong>, respectively. That gives us a three-part strategy.</p>
+    <ul>
+        <li>Read the file contents as quickly as possible.</li>
+        <li>Speed up line splitting by <mark>writing our own getline</mark>.</li>
+        <li>Speed up <code>parse_line</code> with <mark>parallel parsing and fast_float</mark>.</li>
+    </ul>
+</section>
+<section id="getline">
+    <h2>Speeding up std::getline</h2>
+    <p>Here is the idea behind the line reader.</p>
+    <ul>
+        <li>Replace <code>std::getline</code> with a custom <code>getline</code> for a <strong>10×</strong> speedup.</li>
+        <li>Use <code>string_view</code> in place of <code>string</code> for a <strong>4×</strong> speedup. A view is lightweight, much like a <code>std::pair&lt;const char*, size_t&gt;</code>. It works well for recording where each row starts in a compressed sparse row (CSR) layout.</li>
+        <li>Find line boundaries in parallel for an estimated <strong>5–10×</strong> speedup.</li>
+        <li>Combine parallel line splitting with <code>string_view</code>. Save a view for each line as we find it. The buffer then acts like a CSR array, so later passes can access the lines independently in parallel.</li>
+    </ul>
+    {% include dfise-io/lines.html %}
+    <aside><strong>Editor’s note.</strong> In <a href="#source">fast_parse.cpp</a>, the reader loads the file into a single buffer. The views refer to that buffer, which must stay alive while they are in use. Parallel line splitting is a proposed optimization for files over 100 MB. The example below collects the views sequentially.</aside>
+</section>
+<section id="numbers">
+    <h2>Parsing numbers with fast_float</h2>
+    <ul>
+        <li>For each line, use <code>fast_float</code> in place of <code>std::istringstream</code> or <code>scanf</code>. We get a <strong>20×</strong> speedup.</li>
+        <li>Parse the lines in parallel for another factor of <strong>4</strong>.</li>
+    </ul>
+    <aside><strong>Editor’s note.</strong> The <strong>80×</strong> figure in the code comments combines 20× and 4× for the floating-point parsing step. The article gives no end-to-end timing or hardware configuration.</aside>
+    <h3>A fixed number of values per line</h3>
+    <p>For lines with a fixed number of values, we define two functions.</p>
+    {% include dfise-io/fixed.html %}
+    <h3>A variable number of values per line</h3>
+    <p>For lines with a variable number of values, we make two passes. A lightweight first pass counts the tokens so we can allocate the CSR structure. The second pass parses the values.</p>
+    {% include dfise-io/dynamic.html %}
+    <h3>Parsing a fixed set of floating-point values</h3>
+    {% include dfise-io/floats.html %}
+    <h3>Counting tokens before allocating storage</h3>
+    {% include dfise-io/count.html %}
+</section>
+<section id="vertices">
+    <h2>Parsing vertex coordinates in parallel</h2>
+    <p>Take the vertices as an example of a fixed number of values per line. First collect all the line views. Then parse their floating-point values in parallel.</p>
+    {% include dfise-io/vertices.html %}
+    <h3>The parallel parsing helper</h3>
+    {% include dfise-io/parallel.html %}
+</section>
+<section id="writing">
+    <h2>Writing a DFise file</h2>
+    <h3>Overview</h3>
+    <p>Writing a text file involves two major costs. We have to write the bytes and convert floating-point values to strings. Conversion takes most of the time.</p>
+    <p>We use the following approach.</p>
+    <ul>
+        <li>Use <code>fmt</code> for fast floating-point formatting.</li>
+        <li>Split the input into chunks and format the chunks in parallel.</li>
+        <li>Write each chunk to the file in order.</li>
+    </ul>
+    <h3>Formatting floating-point values with fmt</h3>
+    <p>Here is how we format the three coordinates of a vertex with <code>fmt</code>.</p>
+    {% include dfise-io/format.html %}
+</section>
+<section id="ordered">
+    <h2>Parallel conversion, sequential writes</h2>
+    <h3>Formatting the Vertices section in parallel</h3>
+    {% include dfise-io/output.html %}
+    <h3>The parallel write helper</h3>
+    <p>Each chunk has its own string buffer. The workers can finish in any order. Once all the buffers are ready, a single loop writes them to the stream in chunk order. The code comments report a <strong>4×</strong> speedup over writing directly to the stream in a serial loop.</p>
+    {% include dfise-io/write.html %}
+    <aside><strong>Editor’s note.</strong> The original comment mentions both 65,536 and 4K. The expression <code>1 &lt;&lt; 12</code> sets the chunk size to <strong>4,096 elements</strong>. The listing above follows the expression.</aside>
+</section>
+<section id="source">
+    <h2>Parsing helpers and example code</h2>
+    <p>The source file contains the line reader, parsing helpers and a vertex example. The main DFise parser has yet to be published. The writing examples appear above.</p>
+    <div class="downloads"><a href="/assets/dfise/fast_parse.cpp" download><span>fast_parse.cpp</span><small>Download original C++ file ↓</small></a></div>
+    <p>Related article · <a href="/dfise-sts/">Building DFise Mesh Adjacency Lists with Scan-Then-Scatter</a></p>
+</section>

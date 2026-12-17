@@ -1,0 +1,55 @@
+{% highlight cpp %}{% raw %}
+// TODO: Use tbb::flow::graph and tbb::flow::serial_node for async I/O.
+// Parallel formatting into string buffers is 4x faster than writing
+// directly to the stream in a serial loop.
+template <typename T, typename WriteOneElementFunc>
+static void ParallelWrite(
+    const std::vector<T>& elements,
+    size_t sliceBegin,
+    size_t sliceEnd,
+    std::ostream& out,
+    const WriteOneElementFunc& writeOne)
+{
+    constexpr size_t CHUNK = 1 << 12; // 4,096 elements per chunk
+
+    if (sliceBegin >= sliceEnd || sliceEnd > elements.size())
+    {
+        return;
+    }
+
+    const size_t n = sliceEnd - sliceBegin;
+    const size_t nChunks = (n + CHUNK - 1) / CHUNK;
+
+    // One buffer per chunk preserves strict ordering.
+    std::vector<std::string> buffers(nChunks);
+
+    tbb::parallel_for(
+        tbb::blocked_range<size_t>(0, nChunks),
+        [&](const tbb::blocked_range<size_t>& r)
+        {
+            for (size_t c = r.begin(); c != r.end(); ++c)
+            {
+                std::string& buf = buffers[c];
+                buf.clear();
+
+                // Heuristic reserve to reduce reallocations.
+                buf.reserve(CHUNK * 64);
+                auto outIt = std::back_inserter(buf);
+
+                size_t chunkBegin = sliceBegin + c * CHUNK;
+                size_t chunkEnd = std::min(chunkBegin + CHUNK, sliceEnd);
+
+                for (size_t i = chunkBegin; i < chunkEnd; ++i)
+                {
+                    writeOne(outIt, i);
+                }
+            }
+        });
+
+    // Serial flush, fast and ordered.
+    for (const auto& buf : buffers)
+    {
+        out.write(buf.data(), static_cast<std::streamsize>(buf.size()));
+    }
+}
+{% endraw %}{% endhighlight %}

@@ -10,20 +10,25 @@
     <meta property="og:title" content="{{ page.title | escape }}">
     <meta property="og:description" content="{{ page.description | escape }}">
     <meta property="og:type" content="article">
-    <link rel="alternate" hreflang="en" href="/dfise-sts/">
-    <link rel="alternate" hreflang="zh-Hans" href="/dfise-sts/zh/">
-    <link rel="alternate" hreflang="x-default" href="/dfise-sts/">
+    {% assign article_url = page.permalink | replace: '/zh/', '/' %}
+    <link rel="alternate" hreflang="en" href="{{ article_url }}">
+    <link rel="alternate" hreflang="zh-Hans" href="{{ article_url }}zh/">
+    <link rel="alternate" hreflang="x-default" href="{{ article_url }}">
     <link rel="stylesheet" href="/assets/search/essay.css?v=2">
     <link rel="stylesheet" href="/assets/dfise/article.css">
     <script defer src="/assets/dfise/language.js"></script>
+    {% if page.code_examples %}
+    <link rel="stylesheet" href="/assets/dfise/examples.css">
+    <script defer src="/assets/dfise/examples.js"></script>
+    {% endif %}
 </head>
 <body id="top">
     <header class="mast">
         <a href="/">← Blog</a>
         <time datetime="2026-12-17">{{ page.published_label }}</time>
         <div class="languages">
-            <a lang="en" hreflang="en" href="/dfise-sts/"{% if page.lang == 'en' %} aria-current="page"{% endif %}>English</a>
-            <a lang="zh-Hans" hreflang="zh-Hans" href="/dfise-sts/zh/"{% if page.lang == 'zh-Hans' %} aria-current="page"{% endif %}>中文</a>
+            <a lang="en" hreflang="en" href="{{ article_url }}"{% if page.lang == 'en' %} aria-current="page"{% endif %}>English</a>
+            <a lang="zh-Hans" hreflang="zh-Hans" href="{{ article_url }}zh/"{% if page.lang == 'zh-Hans' %} aria-current="page"{% endif %}>中文</a>
         </div>
     </header>
     <main>
@@ -33,7 +38,7 @@
                     <p class="label">{{ page.category_label }}</p>
                     <h1>{{ page.heading }}</h1>
                 </div>
-                <img src="/assets/dfise/triangles.svg" width="500" height="326" alt="{{ page.diagram | escape }}">
+                <img src="/assets/dfise/{{ page.illustration | default: 'triangles.svg' }}" width="500" height="326" alt="{{ page.diagram | escape }}">
             </header>
             <div class="lead">{{ page.lead }}</div>
             <div class="layout">

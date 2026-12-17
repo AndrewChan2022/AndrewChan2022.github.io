@@ -1,0 +1,29 @@
+{% highlight cpp %}{% raw %}
+// Get line pass
+std::vector<std::string_view> vertexLines;
+vertexLines.reserve(mInfo.nb_vertices);
+for (size_t i = 0; i < mInfo.nb_vertices; ++i)
+{
+    infile.getline(line);
+    vertexLines.push_back(line);
+}
+
+// Parse float pass
+ParallelParseElement(vertexLines, [&](const std::string_view& line, size_t i)
+{
+    std::array<double, 16> numbers;
+    auto ret = parse_fix_number_floats(line, numbers);
+    if (ret != mInfo.dimension)
+    {
+        std::cerr << "Fatal error: parse vertex line " << i
+                  << " dimension mismatch, expected "
+                  << mInfo.dimension << " got " << ret << ".\n";
+        throw std::runtime_error("parse vertex line dimension mismatch");
+    }
+
+    for (size_t j = 0; j < mInfo.dimension; ++j)
+    {
+        mGrid.vertices[i].coords[j] = numbers[j];
+    }
+});
+{% endraw %}{% endhighlight %}

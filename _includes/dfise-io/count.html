@@ -1,0 +1,51 @@
+{% highlight cpp %}{% raw %}
+// Ignore the trailing # comment and count runs of non-space characters.
+static size_t counting_dynamic_number(const std::string_view& line)
+{
+    const char* begin = line.data();
+    const char* end = begin + line.size();
+
+    // Remove the comment.
+    if (const char* hash = static_cast<const char*>(
+            memchr(begin, '#', end - begin)))
+    {
+        end = hash;
+    }
+
+    // Trim leading spaces.
+    while (begin < end && std::isspace(static_cast<unsigned char>(*begin)))
+    {
+        ++begin;
+    }
+
+    // Trim trailing spaces.
+    while (end > begin && std::isspace(static_cast<unsigned char>(end[-1])))
+    {
+        --end;
+    }
+
+    size_t count = 0;
+    bool in_token = false;
+
+    for (const char* p = begin; p < end; ++p)
+    {
+        unsigned char c = static_cast<unsigned char>(*p);
+
+        if (std::isspace(c))
+        {
+            in_token = false;
+        }
+        else
+        {
+            // Only count when entering a new token.
+            if (!in_token)
+            {
+                ++count;
+                in_token = true;
+            }
+        }
+    }
+
+    return count;
+}
+{% endraw %}{% endhighlight %}
