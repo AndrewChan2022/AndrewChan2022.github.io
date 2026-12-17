@@ -33,6 +33,12 @@ toc:
 <section id="sts">
     <h2>The STS pattern</h2>
     <p>STS stands for <strong>Scan-Then-Scatter</strong>. Xiao Peng (小彭老师) proposed this high-performance pattern for building mesh adjacency lists, and Ke Jingyao (柯景耀) gave it its name.</p>
+    <p>
+        <strong>Xiao Peng</strong> ·
+        <a href="https://space.bilibili.com/263032155">Bilibili</a> ·
+        <a href="https://github.com/archibate">GitHub</a> ·
+        <a href="https://parallel101.github.io/cppguidebook/">C++ Guidebook</a>
+    </p>
     <h3>How it works</h3>
     <p>Break a complex task into several simple passes. Choose a key that partitions the data into small buckets of roughly equal size.</p>
     <p>Each bucket is virtual. It occupies <mark>one contiguous range in a compressed sparse row (CSR) array</mark>. A hash map would have an actual bucket for the key.</p>

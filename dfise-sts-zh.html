@@ -32,6 +32,12 @@ toc:
 <section id="sts">
     <h2>STS 模式</h2>
     <p>STS 模式是 <strong>Scan-Then-Scatter</strong> 范式。由小彭老师提出，柯景耀命名的一种高性能网格邻接表生成范式。</p>
+    <p>
+        <strong>小彭老师</strong> ·
+        <a href="https://space.bilibili.com/263032155">哔哩哔哩</a> ·
+        <a href="https://github.com/archibate">GitHub</a> ·
+        <a href="https://parallel101.github.io/cppguidebook/">C++ 指南</a>
+    </p>
     <h3>原理</h3>
     <p>把一个复杂任务拆分成多遍的简单任务。定义任务 key，把数据分割为多个大小相似并且很小的 bucket。</p>
     <p>这里的 bucket 是个虚拟的 bucket，<mark>是 CSR 结构中数组中连续的一段</mark>，不是像 hash map 一样真正的 bucket。</p>
