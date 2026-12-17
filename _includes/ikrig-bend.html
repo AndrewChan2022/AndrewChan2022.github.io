@@ -1,0 +1,18 @@
+<figure id="bend" hidden>
+    <div class="bend-labels">
+        <strong class="source">{% if page.lang == 'en' %}Source · 3 joints{% else %}源骨架 · 3 个关节{% endif %}</strong>
+        <strong class="target">{% if page.lang == 'en' %}Target · 5 joints{% else %}目标骨架 · 5 个关节{% endif %}</strong>
+    </div>
+    <svg viewBox="4 0 390 228" role="img" aria-labelledby="bend-description">
+        <desc id="bend-description"></desc>
+        <path d="M90 18V210 M270 18V210" stroke="#bbc5d9" stroke-dasharray="3 4"/>
+        <g class="source" transform="translate(90 210)"></g>
+        <g class="target" transform="translate(270 210)"></g>
+    </svg>
+    <label for="bend-angle">
+        {% if page.lang == 'en' %}Middle source joint{% else %}源链中间关节{% endif %}
+        <output for="bend-angle">30°</output>
+    </label>
+    <input id="bend-angle" type="range" min="0" max="45" value="30">
+    <figcaption>{% if page.lang == 'en' %}Read from bottom to top. Each crossbar shows a joint’s orientation in model space. The dashed lines mark the straight reference pose.{% else %}从下往上看，短横线表示关节在模型空间中的朝向，竖向虚线表示伸直的参考姿态。{% endif %}</figcaption>
+</figure>

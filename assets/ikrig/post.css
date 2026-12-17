@@ -147,6 +147,39 @@ input[type="range"] {
     padding: 1.2rem 1.5rem;
 }
 
+#bend {
+    padding: 1rem clamp(.5rem, 2vw, 1.5rem);
+    font-size: clamp(13px, 3.5vw, 16px);
+}
+
+#bend svg, .bend-labels {
+    display: block;
+    max-width: 520px;
+    margin: auto;
+    width: 100%;
+}
+
+#bend svg {
+    font: 600 14px Consolas, monospace;
+    fill: currentColor;
+    margin-bottom: .6em;
+}
+
+.bend-labels, #bend label {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+}
+
+.bend-labels strong {
+    flex: 1;
+    text-align: center;
+}
+
+#bend output {
+    color: var(--blue);
+}
+
 #chains label {
     display: block;
     font-weight: 600;

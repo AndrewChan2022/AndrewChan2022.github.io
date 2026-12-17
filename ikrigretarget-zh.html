@@ -73,10 +73,20 @@ globalpose[jointId] = localpose[jointId] * globalpose[parentId];</code></pre>
 </section>
 <section id="spine">
     <h2>三个关节怎样驱动五个关节</h2>
-    <p>沿着参考姿态下的两条脊柱各铺一把软尺。从起点开始累加骨段长度，再除以整条链的总长，得到 0 到 1 之间的参数 <var>u</var>。<a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L492-L529"><code>CalculateBoneParameters</code></a> 在初始化时算一次。背部弯曲时，采样位置保持不变。</p>
+    <p><strong>对每个目标关节，先看它在整条链上走了多远，再去源链的相同比例处取朝向。</strong><a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L781-L810">FK 解码器</a>逐个遍历目标链上的 5 个关节。源链的 3 个关节划出了两个区间。目标链有多少个关节，就采样多少次。同一个区间里也可以取多个采样点。</p>
+    <h3>在源脊柱上找到对应的位置</h3>
+    <p>在参考姿态下，从链的起点开始，沿途累加各段骨骼的长度，再除以这条链的总长，就得到一个介于 0 和 1 之间的比例 <var>u</var>。<a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L492-L529"><code>CalculateBoneParameters</code></a> 在初始化时对两套骨架各算一次。角色动起来以后，这些比例保持不变。</p>
+    <p>源链上的 <code>Spine</code>、<code>Spine1</code> 和 <code>Spine2</code> 分别位于 0、0.466 和 1 处。试着按顺序点击下面 5 个采样点，从脊柱底部一直看到颈部。</p>
     {% include ikrig-chain.html %}
-    <p>以目标链第 3 个关节为例，它的 <var>u</var> = 0.290，落在源链的 <code>Spine</code>（0）和 <code>Spine1</code>（0.466）之间。段内插值权重约为 0.290 / 0.466 ≈ 0.623。连第 4 个目标关节（0.435）也还在源链的第一段内。按下标配对就会漏掉这个细节。</p>
-    <p>在默认插值模式下，<a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L1020-L1077"><code>GetTransformAtParam</code></a> 在同一 <var>u</var> 处分别采样源链的当前变换和参考变换。位置和缩放做线性插值，旋转使用 <code>FastLerp</code> 后归一化。单关节链直接返回唯一的变换。</p>
+    <p>目标链的第 3 个关节位于全长的 29.0% 处。把这个比例放到源链上，对应点落在 <code>Spine</code> 和 <code>Spine1</code> 之间。可以想象在这里放了一个<strong>虚拟关节</strong>。它没有自己的关键帧，所以要根据两侧关节的朝向来估算它的朝向。这个点在区间内的相对位置是多少？</p>
+    <p class="formula"><span>t = (u − u<sub>左</sub>) / (u<sub>右</sub> − u<sub>左</sub>)</span><br><span>t ≈ 0.29019 / 0.46572 ≈ 0.623</span></p>
+    <p>因此，插值时 <strong><code>Spine</code> 的权重为 37.7%，<code>Spine1</code> 的权重为 62.3%</strong>。第 4 个目标关节位于 0.435 处，仍然落在源链的第一段内，但这时 <code>Spine1</code> 的权重已经达到 93.5%。第 5 个关节恰好对应 <code>Spine2</code>。具体在哪里采样，取决于目标关节在链上的实际间距。</p>
+    <h3>多出来的关节各转多少度？</h3>
+    <p>举个简单的例子。假设两条脊柱初始时都是直的，所有关节的朝向一致，现在只在一个平面内弯曲。让源链 3 个关节在模型空间中的旋转角分别为 0°、30° 和 45°。拖动下面的滑块，改变中间关节的角度，看看哪些目标关节会跟着转。</p>
+    {% include ikrig-bend.html %}
+    <p>当中间关节取初始值 30° 时，5 个目标关节在模型空间中的旋转角分别是 <strong>0°、9.3°、18.7°、28.1° 和 45°</strong>。第 3 个关节已经从父关节继承了 9.3° 的旋转，所以它在局部空间只需要再转 <strong>18.7° − 9.3° ≈ 9.4°</strong>。如果再转整整 18.7°，脊柱就会弯过头。</p>
+    <p>这个例子只绕一根轴旋转，所以可以直接用角度相减。到了三维空间，<a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L1020-L1077"><code>GetTransformAtParam</code></a> 用 <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulFTransform.h#L398-L405"><code>FastLerp</code></a> 对两个旋转四元数做插值，再将结果归一化。位置和缩放做线性插值。如果链上只有一个关节，就直接返回它的变换。</p>
+    <p>每一帧，解码器都在同一个 <var>u</var> 处，对对齐后的源骨架当前姿态和源骨架参考姿态分别采样。求出两次采样之间的旋转变化量，再把它作用到目标关节自己的参考朝向上。默认的 FK 设置会保留目标骨架自身的关节间距。</p>
 </section>
 <section id="rotation">
     <h2>传递旋转变化量</h2>
