@@ -1,0 +1,45 @@
+{% assign zh = false %}
+{% if page.lang == 'zh-Hans' %}{% assign zh = true %}{% endif %}
+<p id="static-light">{% if zh %}互动实验需要 JavaScript。也可以直接查看下方的<a href="#plastic">八张光照分解图</a>。{% else %}The interactive controls require JavaScript. You can also <a href="#plastic">compare all eight lighting views below</a>.{% endif %}</p>
+<figure class="lab" id="light-lab" hidden>
+    <form>
+        <div class="lab-head">
+            <strong>{% if zh %}街舞 · 第 76 帧{% else %}Hip-hop · frame 76{% endif %}</strong>
+            <button type="reset">{% if zh %}全部重置{% else %}Reset all{% endif %}</button>
+        </div>
+        <div class="views" role="group" aria-label="{% if zh %}缓冲区视图{% else %}Buffer views{% endif %}">
+            <button type="button" data-view="final" data-note="{% if zh %}浏览器用 CPU 计算这一帧的颜色。调整任意光照参数即可回到成图。{% else %}The CPU shades this pose in your browser. Change any light setting to return to this view.{% endif %}">{% if zh %}成图{% else %}Final{% endif %}</button>
+            <button type="button" data-view="base" data-note="{% if zh %}只显示调色板中的底色。头盔的圆润感还剩多少？{% else %}Palette colors alone. Look at how little of the rounded helmet remains visible.{% endif %}">{% if zh %}底色{% else %}Base{% endif %}</button>
+            <button type="button" data-view="depth" data-note="{% if zh %}越亮表示离相机越近。胸前的手通过了深度测试。{% else %}Brighter means closer. The hand in front of the chest wins the depth test.{% endif %}">{% if zh %}深度{% else %}Depth{% endif %}</button>
+            <button type="button" data-view="normal" data-note="{% if zh %}红、绿、蓝分别对应单位法线的 X、Y、Z 分量。{% else %}Red, green and blue encode the X, Y and Z components of the unit normal.{% endif %}">{% if zh %}法线{% else %}Normals{% endif %}</button>
+            <button type="button" data-view="id" data-note="{% if zh %}每种颜色标记一个椭球。多个椭球可以共用同一种材质。{% else %}Each color identifies one ellipsoid. Several different parts share the same paint.{% endif %}">{% if zh %}物体 ID{% else %}Object ID{% endif %}</button>
+            <button type="button" data-view="ao" data-note="{% if zh %}深色表示邻近部件造成的遮蔽。这里增强了对比度。{% else %}Dark marks show where neighboring parts occlude the surface. Contrast is amplified.{% endif %}">{% if zh %}环境光遮蔽{% else %}AO{% endif %}</button>
+            <button type="button" data-view="shadow" data-note="{% if zh %}只显示增强对比度后的地面阴影。试着改变扩散范围。{% else %}The floor shadow field alone, with contrast amplified. Try changing the spread.{% endif %}">{% if zh %}地面阴影{% else %}Shadows{% endif %}</button>
+        </div>
+        <div class="workbench">
+            <canvas width="360" height="500" role="img"></canvas>
+            <div class="settings">
+                <label for="control-angle">{% if zh %}光源方位偏移{% else %}Light azimuth{% endif %}<output for="control-angle"></output></label>
+                <input id="control-angle" type="range" name="angle" min="-180" max="180" step="1" value="0" data-unit="°">
+                <label for="control-power">{% if zh %}高光指数{% else %}Highlight exponent{% endif %}<output for="control-power"></output></label>
+                <input id="control-power" type="range" name="power" min="2" max="120" step="1" value="28" data-unit="">
+                <label for="control-softness">{% if zh %}阴影扩散范围{% else %}Shadow spread{% endif %}<output for="control-softness"></output></label>
+                <input id="control-softness" type="range" name="softness" min="0.5" max="2" step="0.05" value="1" data-unit="×">
+                <fieldset>
+                    <legend>{% if zh %}光照效果{% else %}Lighting effects{% endif %}</legend>
+                    <div class="effects">
+                        <label><input type="checkbox" name="diffuse" checked>{% if zh %}漫反射{% else %}Diffuse{% endif %}</label>
+                        <label><input type="checkbox" name="fill" checked>{% if zh %}补光{% else %}Fill{% endif %}</label>
+                        <label><input type="checkbox" name="rim" checked>{% if zh %}轮廓光{% else %}Rim light{% endif %}</label>
+                        <label><input type="checkbox" name="specular" checked>{% if zh %}主光高光{% else %}Key highlight{% endif %}</label>
+                        <label><input type="checkbox" name="sheen" checked>{% if zh %}轮廓高光{% else %}Rim highlight{% endif %}</label>
+                        <label><input type="checkbox" name="fresnel" checked>{% if zh %}菲涅耳{% else %}Fresnel{% endif %}</label>
+                        <label><input type="checkbox" name="occlusion" checked>{% if zh %}环境光遮蔽{% else %}AO{% endif %}</label>
+                        <label><input type="checkbox" name="shadows" checked>{% if zh %}地面阴影{% else %}Shadows{% endif %}</label>
+                    </div>
+                </fieldset>
+            </div>
+        </div>
+    </form>
+    <figcaption aria-live="polite"></figcaption>
+</figure>

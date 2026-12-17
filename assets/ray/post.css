@@ -1,0 +1,274 @@
+.intro h1 {
+    font-size: clamp(36px, 4.65vw, 62px);
+    text-wrap: balance;
+}
+
+.intro h1 em {
+    white-space: nowrap;
+}
+
+:lang(zh-Hans) .intro h1 {
+    font-size: clamp(30px, 4vw, 54px);
+}
+
+.prose .lab {
+    font-size: 15px;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 4px 18px #182c5510;
+    border-radius: 10px;
+}
+
+.lab-head, .settings > label, .ray-control {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6em;
+}
+
+.lab-head {
+    padding: .75em 1em;
+    background: #edf2fd;
+    font-size: 16px;
+}
+
+.lab button {
+    min-height: 34px;
+    padding: .3em .7em;
+    font-size: 14px;
+    line-height: 1.3;
+}
+
+.lab button:not([aria-pressed=true]) {
+    color: #24448c;
+}
+
+.lab output {
+    font: 600 15px/1.5 Consolas, monospace;
+    color: var(--blue);
+}
+
+.lab figcaption {
+    border-top: 1px solid var(--rule);
+    margin: 0;
+    padding: .85em 1.1em;
+    font-size: 14px;
+    text-align: left;
+}
+
+.lab button:focus-visible {
+    outline-offset: 1px;
+}
+
+.views, .ray-key, .ray-titles {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .35em;
+    padding: .85em .65em;
+}
+
+.views button {
+    flex: 1 0 auto;
+}
+
+.workbench {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 1.2em;
+    padding: 0 1em 1em;
+    align-items: center;
+}
+
+.workbench canvas {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    background: #f1f4fa;
+}
+
+.settings > label, .ray-control label, .settings legend {
+    font-weight: 650;
+}
+
+.settings input[type=range] {
+    margin-bottom: .9em;
+}
+
+.settings fieldset {
+    border: none;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.settings legend {
+    padding: 0;
+    margin-bottom: .4em;
+}
+
+.effects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .3em;
+    font-size: 14px;
+}
+
+.effects label {
+    display: flex;
+    align-items: center;
+    gap: .45em;
+    min-height: 36px;
+    cursor: pointer;
+}
+
+.effects input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--blue);
+    flex-shrink: 0;
+}
+
+.ray-titles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    text-align: center;
+    padding-bottom: 0;
+    font-weight: 650;
+}
+
+#ray-cut svg {
+    display: block;
+    background: #fafcff;
+    margin-top: .6em;
+    width: 100%;
+    cursor: ns-resize;
+    touch-action: pan-x;
+}
+
+.ray-key {
+    font-size: 14px;
+    gap: 1.25em;
+}
+
+.ray-key span::before {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: .4em;
+    border-radius: 100%;
+    background: #c44c12;
+}
+
+.ray-key span:nth-child(2)::before {
+    background: #2149ca;
+}
+
+.ray-key span:last-child::before {
+    border-radius: 0;
+    background: #08836a;
+    width: 15px;
+    height: 3px;
+    vertical-align: middle;
+}
+
+.ray-control {
+    margin: 0 1em .8em;
+    flex-wrap: wrap;
+}
+
+.ray-control input {
+    flex: 1;
+    min-width: 140px;
+}
+
+.ray-control output {
+    min-width: 15em;
+    text-align: right;
+}
+
+#cost table {
+    font-size: .94rem;
+}
+
+@media (max-width: 1000px) and (min-width: 941px), (max-width: 670px) {
+    .workbench {
+        grid-template-columns: 1fr;
+    }
+
+    .workbench canvas {
+        max-width: 280px;
+        margin: auto;
+    }
+
+    .settings {
+        max-width: 430px;
+        width: 100%;
+        margin: auto;
+    }
+
+    .settings input[type=range] {
+        margin-bottom: .45em;
+    }
+
+    .ray-control input {
+        flex: 1 0 100%;
+        order: 3;
+    }
+
+    .ray-control output {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 520px) {
+    .workbench canvas {
+        max-width: min(230px, 35vh);
+    }
+
+    .effects label {
+        min-height: 32px;
+    }
+
+    .settings {
+        font-size: 14px;
+    }
+
+    .workbench {
+        gap: .6em;
+        padding: 0 .75em .65em;
+    }
+
+    .intro h1 em {
+        white-space: normal;
+    }
+
+    .views {
+        gap: .3em;
+        padding: .65em;
+    }
+
+    .lab button {
+        font-size: 13px;
+        padding: .4em .6em;
+    }
+
+    .lab-head {
+        font-size: 14px;
+    }
+
+    .ray-titles, .ray-key, .ray-control output {
+        font-size: 12px;
+    }
+
+    .ray-key {
+        gap: .7em;
+    }
+
+    #cost table {
+        font-size: 13px;
+    }
+}

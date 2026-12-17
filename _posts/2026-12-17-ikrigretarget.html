@@ -43,6 +43,7 @@ toc:
     <p>Watch the dancers extend their arms in Hip-hop. Their timing matches even though the orange dancer has shorter arms. Now switch to the second clip and pause at <a href="#demo" data-pose="flair" data-frame="0">frame 0 of Flair</a>. The blue dancer balances on its hands with both legs in the air. The orange dancer swings its legs at the same instant, but its left wrist sits higher. Both poses came out of the same retargeting pass. What did the algorithm preserve?</p>
     <p><strong>The hips follow a scaled path. Each mapped joint inherits a change in orientation. The target skeleton supplies the distances between joints.</strong> With different arm lengths, the same swing can put the two hands in different places.</p>
     <p>The two robots visualize the input and output of <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L1711-L1751"><code>RunRetargeter</code></a>. I recorded the joint transforms in model space and drew simple articulated bodies around them. The same camera shows both rigs. Their reference hip heights set the display scale, so a difference in file units cannot hide a difference in proportions.</p>
+    <p>Curious how the robots are drawn? In <a href="/tiny-cpu-ray-tracer/">A Tiny CPU Ray Tracer in 250 Lines of C++</a>, you can inspect the depth buffer and relight the blue dancer from frame 76.</p>
 </section>
 <section id="mapping">
     <h2>Map the anatomy</h2>

@@ -12,29 +12,36 @@
     <meta property="og:description" content="{{ page.description | escape }}">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://andrewchan2022.github.io/assets/ikrig/hip.jpg">
-    <link rel="alternate" hreflang="en" href="/ikrigretarget/">
-    <link rel="alternate" hreflang="zh-Hans" href="/ikrigretarget/zh/">
-    <link rel="alternate" hreflang="x-default" href="/ikrigretarget/">
+    {% assign article_url = page.permalink | replace: '/zh/', '/' %}
+    <link rel="alternate" hreflang="en" href="{{ article_url }}">
+    <link rel="alternate" hreflang="zh-Hans" href="{{ article_url }}zh/">
+    <link rel="alternate" hreflang="x-default" href="{{ article_url }}">
     <link rel="stylesheet" href="/assets/search/essay.css?v=2">
     <link rel="stylesheet" href="/assets/dfise/article.css">
     <link rel="stylesheet" href="/assets/ikrig/post.css?v=2">
     <script defer src="/assets/dfise/language.js"></script>
     <script defer src="/assets/ikrig/player.js?v=2"></script>
+    {% if page.renderer %}
+    <link rel="stylesheet" href="/assets/ray/post.css">
+    <script type="module" src="/assets/ray/intersection.js"></script>
+    <script type="module" src="/assets/ray/lighting.js"></script>
+    {% else %}
     <script defer src="/assets/ikrig/chain.js?v=2"></script>
+    {% endif %}
 </head>
 <body id="top">
     <header class="mast">
         <a href="/">← Blog</a>
         <time datetime="2026-12-17">{% if page.lang == 'en' %}17 December 2026{% else %}2026 年 12 月 17 日{% endif %}</time>
         <div class="languages">
-            <a lang="en" hreflang="en" href="/ikrigretarget/"{% if page.lang == 'en' %} aria-current="page"{% endif %}>English</a>
-            <a lang="zh-Hans" hreflang="zh-Hans" href="/ikrigretarget/zh/"{% if page.lang == 'zh-Hans' %} aria-current="page"{% endif %}>中文</a>
+            <a lang="en" hreflang="en" href="{{ article_url }}"{% if page.lang == 'en' %} aria-current="page"{% endif %}>English</a>
+            <a lang="zh-Hans" hreflang="zh-Hans" href="{{ article_url }}zh/"{% if page.lang == 'zh-Hans' %} aria-current="page"{% endif %}>中文</a>
         </div>
     </header>
     <main>
         <article>
             <header class="intro">
-                <p class="label">{{ page.topic }} / <a href="https://github.com/AndrewChan2022/ikrigretarget">{% if page.lang == 'en' %}GitHub source{% else %}GitHub 源码{% endif %} · ikrigretarget ↗</a></p>
+                <p class="label">{{ page.topic }} / <a href="https://github.com/AndrewChan2022/ikrigretarget{% if page.renderer %}/tree/main/tools/retarget_demo{% endif %}">{% if page.lang == 'en' %}GitHub source{% else %}GitHub 源码{% endif %} · {% if page.renderer %}retarget_demo{% else %}ikrigretarget{% endif %} ↗</a></p>
                 <h1>{{ page.heading }}</h1>
                 <p>{{ page.description }}</p>
             </header>

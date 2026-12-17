@@ -1,0 +1,147 @@
+---
+layout: ikrig
+renderer: true
+permalink: /tiny-cpu-ray-tracer/zh/
+lang: zh-Hans
+title: "用 250 行 C++ 写一个小巧的 CPU 光线追踪器"
+heading: "用 250 行 C++ 写一个<em>小巧的 CPU 光线追踪器</em>"
+description: "两个跳舞的机器人，122 个椭球，一颗 CPU。跟着一帧画面，从射线求交一直看到塑料头盔上的那一点高光。"
+topic: "渲染"
+demo: "用 CPU 渲染源骨架和目标骨架的街舞与地板舞动作"
+left: "源骨架 · 61 个椭球"
+right: "目标骨架 · 61 个椭球"
+flair: "地板舞"
+hip: "街舞"
+play: "播放"
+frame: "帧编号，从 0 开始"
+rate: "播放速度"
+caption: "两个机器人都由同一个 C++ 渲染器绘制。可以把街舞暂停在第 76 帧，对照下文的例子。"
+nav_label: "文章目录"
+back: "回到顶部"
+toc:
+    - target: robot
+      label: "用椭球拼出机器人"
+    - target: ray
+      label: "射线与单位球求交"
+    - target: visibility
+      label: "哪个表面可见？"
+    - target: light
+      label: "给机器人重新打光"
+    - target: plastic
+      label: "塑料的光泽从哪来？"
+    - target: contact
+      label: "两种不同的阴影"
+    - target: cost
+      label: "60 帧每秒意味着什么？"
+    - target: reproduce
+      label: "自己动手渲染"
+---
+<section id="robot">
+    <h2>蓝色机器人的手是怎么画的？</h2>
+    <p>把街舞暂停在<a href="#demo" data-pose="hip" data-frame="76">第 76 帧</a>。蓝色机器人的一只手正好挡在胸前。你能看出手指的朝向、腕部的接缝，还能看到沿着前臂的一道窄窄的高光。画出这截手臂，到底需要多少几何体？</p>
+    <p>从前臂到手腕再到手掌，一共只用了<strong>五个椭球和一个球</strong>。三个相互重叠的椭球构成前臂，一个小球充当手腕，两个压扁的椭球从手腕指向中指。只要知道一根手指的方向，就能让人看出整只手的姿态。</p>
+    <p>这就是上一篇<a href="/ikrigretarget/zh/">《一段动作，两套骨架》</a>里跳舞的两个机器人。当时我想看看，把一段舞蹈从 65 个关节的骨架重定向到 112 个关节的骨架，动作还能保留多少。这次我们来看画面是怎么渲染出来的。两套骨架的关节数不同，画每个机器人却都只用了 61 个几何体。</p>
+    <p><a href="https://github.com/AndrewChan2022/ikrigretarget/blob/8514155ddf28f70a8d828d65e2e0710585d25a8f/tools/retarget_demo/scene.py#L32-L54">生成场景的 Python 代码</a>取出两个关节的位置，让椭球的长轴沿着两点的连线，再根据关节间距确定椭球的长度。每一帧都有一组新的关节位置。对每个几何体，渲染器只需要知道它的中心、三根坐标轴、三个半径和一个材质索引。</p>
+    <p>负责绘制画面的 <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/8514155ddf28f70a8d828d65e2e0710585d25a8f/tools/retarget_demo/stage.cpp"><strong><code>stage.cpp</code> 一共 245 行 C++</strong></a>。姿态采集、几何体生成和视频编码由其他程序完成。这个渲染器只发射主射线，找到可见表面后直接计算颜色。头盔上的反光也不需要追踪反射射线。</p>
+</section>
+<section id="ray">
+    <h2>把每条手臂都变成单位球</h2>
+    <p>前臂又细又长，还在不停转动。单位球的形状却始终不变。只要换一个坐标系来描述射线，就能用同一套球面求交算法处理所有椭球。</p>
+    <p>想象一下前臂的截面。左图中，射线与穿过椭圆中心的竖线交于 <var>t = 0</var> 处，<var>t</var> 向右增大。把射线往上拖，直到它刚好擦过轮廓。你会发现，两幅图里的交点会在同一时刻重合。</p>
+    {% include ray-cut.html %}
+    <p>先把坐标原点移到椭球中心，再沿椭球自身的三根轴测量坐标，最后把每个分量除以对应的半径。原本沿长轴走一个长半径、沿短轴走一个短半径才能到达的两个点，现在离原点都只有一个单位。</p>
+    <p>把这个变换的线性部分记作 <var>M</var>。射线的起点为 <var>O</var>，方向为 <var>D</var>，椭球中心为 <var>C</var>。平移只作用于起点。</p>
+    <p class="formula">o = M(O − C) &nbsp; &nbsp; d = MD<br>‖o + td‖² = 1</p>
+    <p><strong>这里要保留变换后方向向量的长度。</strong>空间缩放会改变 <var>d</var> 的长度。如果此时把它归一化，每个椭球算出的深度就可能使用不同的尺度。保留这个长度，同一个参数 <var>t</var> 就能在两个空间里标记相互对应的点。</p>
+    <p>把长度的平方展开，得到一元二次方程 <var>at² + 2bt + c = 0</var>。以下是<a href="https://github.com/AndrewChan2022/ikrigretarget/blob/8514155ddf28f70a8d828d65e2e0710585d25a8f/tools/retarget_demo/stage.cpp#L94-L119">求交循环</a>的核心代码，变量名做了简化。</p>
+    <pre><code>const float a = dot(d, d);
+const float b = dot(o, d);
+const float c = dot(o, o) - 1.0f;
+const float disc = b * b - a * c;
+if (disc &lt;= 0.0f)
+{
+    continue;
+}
+const float t = (sqrtf(disc) - b) / a;</code></pre>
+    <p>为什么这里取平方根前面带加号的解？正交相机的投影线彼此平行，而代码中的 <code>view</code> 指向<em>相机所在的方向</em>。所以较大的根对应离相机更近的表面。恰好相切时，代码会跳过这个采样点。</p>
+    <p>在单位球上，交点的位置向量本身就是法线。把它乘以 <var>M</var> 的转置，再归一化，就得到了椭球表面的法线。观察左图里的绿线，即使它和从中心连到交点的直线方向不同，也始终垂直于表面。</p>
+    <p class="formula">N = normalize(M<sup>T</sup> (o + td))</p>
+</section>
+<section id="visibility">
+    <h2>手和胸口投影到了同一个像素</h2>
+    <p>假设渲染器先画胸口。等画到手时，它发现同一条投影线上还有一个离相机更近的交点。要是刚才已经把胸口的高光都算好了，被手挡住的那部分就白算了。</p>
+    <p>第一遍只为每个采样点保留最近的交点。第二遍再计算这个交点的颜色。这就是<strong>延迟着色</strong>。下面是第一遍结束后几何缓冲区（G-buffer）中保存的内容。</p>
+    <figure>
+        <img src="/assets/ray/visibility.png" width="1696" height="760" loading="lazy" alt="深度图里，靠近相机的手更亮。另外两张图分别表示表面法线和各个椭球的编号。">
+        <figcaption>街舞第 76 帧。从左到右依次为深度、法线和物体 ID。深度决定谁可见，法线告诉我们表面的朝向，ID 可以查到椭球和它的材质。</figcaption>
+    </figure>
+    <p>注意 ID 图里前臂上的几种颜色。多个物体可以共用同一种涂装。检查附近有哪些表面时，渲染器仍然需要把这些物体区分开。</p>
+    <figure>
+        <a href="/assets/ray/frame-graph-zh.svg"><img src="/assets/ray/frame-graph-zh.svg" width="1000" height="846" loading="lazy" alt="每个机器人渲染两遍。射线求交写入几何缓冲区，中心投影写入地面阴影缓冲区。物体 ID 决定着色路径，最后对采样结果取平均。"></a>
+        <figcaption>蓝色路径处理机器人表面，橙色路径处理地面。两个机器人都要走这两条路径。点击可放大。</figcaption>
+    </figure>
+</section>
+<section id="light">
+    <h2>给第 76 帧重新打光</h2>
+    <p>先点<strong>底色</strong>，再切回<strong>成图</strong>。蓝色的涂装和白色的头盔，在底色图里已经有了。那种立体感是从哪儿来的？</p>
+    <p>拖动光源方位偏移滑块，观察亮斑怎样沿着头盔移动。再把高光指数调大，亮斑会缩小，机器人的外轮廓却丝毫不变。</p>
+    {% include ray-light.html %}
+    <p>这个实验在浏览器里运行渲染器的 JavaScript 版本，使用的是<a href="/assets/ray/hip-76.json">第 76 帧里蓝色机器人的 61 个椭球</a>。由于相机和姿态都固定不动，每次调光时都可以复用深度、法线和 ID 缓冲区。这是把可见性和着色分开的另一个好处。</p>
+</section>
+<section id="plastic">
+    <h2>头盔为什么有塑料的光泽？</h2>
+    <p>仔细看两种不同的亮部。大面积的明暗变化告诉你外壳朝向哪里，集中在一小块区域里的亮斑则让你感受到表面的光滑程度。C++ 渲染器把<a href="https://github.com/AndrewChan2022/ikrigretarget/blob/8514155ddf28f70a8d828d65e2e0710585d25a8f/tools/retarget_demo/stage.cpp#L157-L186">下面这些分量组合起来</a>，就有了这种质感。</p>
+    <figure>
+        <a href="/assets/ray/lighting.png"><img src="/assets/ray/lighting.png" width="1912" height="1068" loading="lazy" alt="C++ 渲染器的底色、漫反射、轮廓光、主光高光、轮廓高光、菲涅耳、环境光遮蔽与成图。"></a>
+        <figcaption>C++ 渲染器输出的八种视图，单独显示的分量增强了对比度。对比一下大面积的轮廓光和细细的菲涅耳亮边。</figcaption>
+    </figure>
+    <h3>漫反射和补光</h3>
+    <p>用 <var>N</var> 表示表面法线，<var>L</var> 表示指向主光源的方向，<var>V</var> 表示指向观察者的方向。三者都是单位向量。法线正对光源时，漫反射项最大。</p>
+    <p class="formula">D = max(0, N · L)<br>底色倍率 = 0.62 + 0.44D + 0.15N<sub>z</sub> + 0.24E</p>
+    <p>常数项让背光面依然可见。法线的竖直分量 <var>N<sub>z</sub></var> 会提亮朝上的表面。少量冷色补光 <code>(4, 7, 11) × (1 − D)</code> 让暗部稍微亮一些。最后一项 <var>E</var> 来自机器人背后另一个方向的漫反射光。关掉<strong>轮廓光</strong>，看看肩膀边缘有什么变化。</p>
+    <h3>两处高光和一道亮边</h3>
+    <p>半程向量 <var>H</var> 位于光照方向和观察方向的角平分线上。法线指向这个方向时，观察者看到的反光最强。表面转过一点角度后，高光衰减得有多快，取决于指数 <var>k</var>。</p>
+    <p class="formula">H = normalize(L + V)<br>高光 = max(0, N · H)<sup>k</sup></p>
+    <p>当 <var>N · H = 0.95</var> 时，指数取 28，高光还剩峰值的约 24%。指数取 43，就只剩 11%。这正是外壳和面罩各自的默认指数。面罩的高光峰值也更高。实验中，面罩的指数始终比外壳高 15。</p>
+    <p>轮廓光也有自己的冷色高光，指数为 21。现在把两种高光都关掉，仍能看到一道细细的亮边。这是因为这里的<strong>菲涅耳</strong>近似只跟观察角度有关。</p>
+    <p class="formula">F = (1 − max(0, N · V))³</p>
+    <p>在轮廓边缘，<var>N · V</var> 趋近于零，这一项就趋近于 1。试着转动主光源，主光高光会跟着移动，菲涅耳亮边却留在原处。青色的眼睛也一直很亮，因为最后一步会用固定颜色覆盖眼睛材质的着色结果。</p>
+</section>
+<section id="contact">
+    <h2>两种不同的阴影</h2>
+    <p>面罩下方的暗缝和鞋底下那片柔和的阴影，看起来有些相似。它们用到的数据却完全不同。在<a href="#light-lab">环境光遮蔽和地面阴影</a>之间切换，就能把两者分开看。</p>
+    <h3>机器人表面，比较深度</h3>
+    <p><a href="https://github.com/AndrewChan2022/ikrigretarget/blob/8514155ddf28f70a8d828d65e2e0710585d25a8f/tools/retarget_demo/stage.cpp#L164-L181">环境光遮蔽（AO）循环</a>在一个 3 × 3 的网格上检查周围 8 个邻点，横向和纵向的间距各为 7 个输出像素。属于同一个椭球的邻点直接跳过。我们关心的是，另一个部件比当前表面向相机方向凸出了多少。</p>
+    <p>如果邻点在当前表面后方，贡献为零。如果它比当前表面近 0.06 到 0.12 个场景单位，贡献就是 1。权重先从零平滑上升，在深度差达到 0.32 时又衰减到零。设这个上限，可以避免远在胸前的手在胸口留下一圈暗边。</p>
+    <p>每个权重为 1 的邻点让着色后的 RGB 值降低 4.8%，两个就是 9.6%。这种屏幕空间近似计算量很小，但它只能看到图像中最前面的一层。</p>
+    <h3>地面上，投影每个部件</h3>
+    <figure>
+        <img src="/assets/ray/floor.png" width="1928" height="532" loading="lazy" alt="左图为叠加后的阴影场，右图为渲染出的双脚。离地面较近的鞋子下方有一小块较深的阴影。">
+        <figcaption>左图增强了阴影场的对比度。画面右侧的鞋子更靠近地面，阴影也更集中。</figcaption>
+    </figure>
+    <p>每个椭球都会投下一片柔和的阴影，即使它被其他部件挡住了。<a href="https://github.com/AndrewChan2022/ikrigretarget/blob/8514155ddf28f70a8d828d65e2e0710585d25a8f/tools/retarget_demo/stage.cpp#L122-L139">第一遍渲染</a>把椭球中心向下投影到地面，再沿 X 和 Y 方向各偏移 −0.17 倍的离地高度 <var>h</var>。高度还决定了阴影的扩散范围 <var>s</var> 和峰值权重 <var>w</var>。</p>
+    <p class="formula">s = 0.098 + 0.36h<br>w = min(0.29, 0.0017 / s²)</p>
+    <p>对于距投影中心 <var>r</var> 的点，向阴影缓冲区累加 <code>w × max(0, 1 − 0.2r² / s²)⁴</code>。第二遍渲染把总和限制在 0.86 以内，再从预先算好的地面网格颜色中减去带有色调的阴影值。实验里的<strong>阴影扩散范围</strong>滑块先给 <var>s</var> 乘上一个系数，再计算权重。</p>
+    <p>再转一次主光源。地面阴影留在原地，因为投影方向是固定的。地面阴影和 AO 都没有发射次级射线。这样做也有代价，手在胸前移动时，胸口不会出现跟着手一起移动的投影。</p>
+</section>
+<section id="cost">
+    <h2>每秒 60 帧意味着什么？</h2>
+    <p>每帧有 1280 × 550 个像素。每个像素取 4 个采样点，分别着色再求平均。这样在弧形边缘处，一个像素可以有四分之三来自头盔，四分之一来自背景。两个机器人合计每帧有 2,816,000 个采样点。</p>
+    <p>如果每个采样点都跟所在半幅画面中的 61 个椭球逐一求交，每帧就要做约 1.72 亿次求交测试。实际做法是先在屏幕上给每个椭球算一个包围它的正方形，只检查方形内的采样点。比如手腕，在屏幕上只占很小一块地方。</p>
+    <table>
+        <caption>Intel Core i7-14700，Windows x64 Release 构建，取实际耗时中位数</caption>
+        <thead><tr><th scope="col">动作</th><th scope="col">帧数</th><th scope="col">仅渲染</th><th scope="col">含 H.264 编码</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">街舞</th><td>463</td><td>7.69 秒<br>60.25 fps</td><td>8.60 秒<br>53.83 fps</td></tr>
+            <tr><th scope="row">地板舞</th><td>24</td><td>0.86 秒<br>27.98 fps</td><td>1.17 秒<br>20.52 fps</td></tr>
+        </tbody>
+    </table>
+    <p><strong>60.25 fps 衡量的是离线渲染吞吐量。</strong>8 个 <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/8514155ddf28f70a8d828d65e2e0710585d25a8f/tools/retarget_demo/stage.cpp#L223-L239">OpenMP 线程</a>同时绘制不同的帧，再按播放顺序交给 FFmpeg。一段时长 15.43 秒的街舞，渲染加编码用了 8.60 秒。这组数据告诉我们处理一批帧需要多长时间。交互场景下的单帧延迟还得单独测量。</p>
+    <p>每组测试都用预先生成的场景，预热一次后计时三次。第一组直接丢弃 RGB 数据流，第二组用 x264 编码，预设为 medium，CRF 为 17，一直计时到 MP4 写完。两组都不计入编译、姿态采集、场景生成和结果校验。地板舞只有 24 帧，启动开销分摊到每一帧上就更明显。</p>
+</section>
+<section id="reproduce">
+    <h2>动手改一处 C++ 代码</h2>
+    <p><a href="https://github.com/AndrewChan2022/ikrigretarget/tree/main/tools/retarget_demo">GitHub 上的演示目录</a>里有 Windows 构建说明、输入 FBX 文件列表和渲染器源码。第一次运行后，先把视频另存一份。将 <code>stage.cpp</code> 中外壳的高光指数从 28 改成 80，然后在 <code>tools/retarget_demo</code> 目录下用 PowerShell 运行下面的命令。</p>
+    <pre><code>.\.venv\Scripts\python.exe render.py --reuse-poses</code></pre>
+    <p>对比两段视频第 76 帧里的头盔。亮斑缩小了，轮廓却丝毫没变。一个关节都没动，你就改变了表面反射光线的方式。</p>
+</section>

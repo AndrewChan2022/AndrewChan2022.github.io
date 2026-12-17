@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 846" width="1000" height="846" role="img" aria-labelledby="title desc">
+    <title id="title">CPU 动画渲染器的帧图</title>
+    <desc id="desc">射线求交写入几何缓冲区。椭球中心投影生成地面阴影。根据物体 ID 选择着色路径，最后对四个采样点的颜色取平均。</desc>
+    <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M0 0 10 5 0 10Z" fill="#445775"/>
+        </marker>
+        <style>
+            text { font-family: "Segoe UI", Arial, sans-serif; fill: #162b49; }
+            .title { font-size: 29px; font-weight: 700; }
+            .heading { font-size: 22px; font-weight: 650; }
+            .small { font-size: 18px; }
+            .code { font: 17px Consolas, "Liberation Mono", monospace; }
+            .tag { font-size: 16px; font-weight: 700; letter-spacing: 1.2px; }
+            .dim { fill: #49607d; }
+            .blue { fill: #1549b1; }
+            .orange { fill: #a03c0a; }
+            .box { stroke-width: 1.6; fill: #fff; stroke: #bdcada; }
+            .surface { fill: #e7efff; stroke: #5787df; }
+            .ground { fill: #fff0e2; stroke: #e28b51; }
+            .flow { stroke: #445775; stroke-width: 2.6; stroke-linejoin: round; fill: none; marker-end: url(#arrow); }
+        </style>
+    </defs>
+    <rect width="1000" height="846" rx="18" fill="#f6f8fc"/>
+    <text x="26" y="46" class="title">延迟渲染</text>
+    <text x="971" y="44" class="code dim" text-anchor="end">Stage::draw  /  单个机器人</text>
+    <path d="M24 65H976M24 197H976M24 490H976" stroke="#d3ddea"/>
+    <g class="tag dim">
+        <text x="26" y="131">输入</text>
+        <text x="26" y="253" class="blue">第一遍</text>
+        <text x="26" y="395">缓冲区</text>
+        <text x="26" y="563" class="blue">第二遍</text>
+        <text x="26" y="757">输出</text>
+    </g>
+    <g class="small dim">
+        <text x="26" y="282">逐个椭球</text>
+        <text x="26" y="423">1280 × 1100</text>
+        <text x="26" y="592">逐采样点</text>
+        <text x="26" y="786">640 × 550</text>
+    </g>
+    <g text-anchor="middle">
+        <rect class="box" x="180" y="86" width="350" height="76" rx="10"/>
+        <text x="355" y="117" class="heading">每个姿态 61 个椭球</text>
+        <text x="355" y="144" class="small dim">中心、坐标轴、半径、材质</text>
+        <rect class="box" x="564" y="86" width="350" height="76" rx="10"/>
+        <text x="739" y="117" class="heading">每段动画缓存一次地面</text>
+        <text x="739" y="144" class="small dim">世界坐标和网格颜色</text>
+        <rect class="box surface" x="180" y="231" width="350" height="88" rx="10"/>
+        <text class="heading blue" x="355" y="265">射线与椭球求交</text>
+        <text class="small" x="355" y="295">保留深度最大的交点</text>
+        <rect class="box ground" x="564" y="231" width="350" height="88" rx="10"/>
+        <text class="heading orange" x="739" y="265">投影每个椭球的中心</text>
+        <text class="small" x="739" y="295">在地面叠加柔和的阴影</text>
+        <rect class="box" x="180" y="363" width="350" height="85" rx="10"/>
+        <text class="heading blue" x="355" y="397">几何缓冲区</text>
+        <text class="code" x="355" y="425">深度 · 法线 · 物体 ID</text>
+        <rect class="box" x="564" y="363" width="350" height="85" rx="10"/>
+        <text class="heading orange" x="739" y="397">阴影缓冲区</text>
+        <text class="code" x="739" y="425">shadow[p]</text>
+        <rect class="box surface" x="180" y="539" width="350" height="118" rx="10"/>
+        <text class="heading blue" x="355" y="574">机器人表面着色</text>
+        <text class="small" x="355" y="606">法线 + 材质 → 光照</text>
+        <text class="small" x="355" y="634">深度 + 物体 ID → 环境光遮蔽</text>
+        <rect class="box ground" x="564" y="539" width="350" height="118" rx="10"/>
+        <text class="heading orange" x="739" y="574">地面着色</text>
+        <text class="small" x="739" y="606">读取缓存的网格颜色</text>
+        <text class="small" x="739" y="634">减去限制上限后的阴影值</text>
+        <rect x="180" y="722" width="734" height="92" rx="11" fill="#172f51"/>
+        <text x="547" y="758" class="heading" style="fill:white">每个像素取 2 × 2 个采样点的颜色均值</text>
+        <text x="547" y="789" class="small" style="fill:#cbdcf4">源骨架与目标骨架各占半幅，合成一帧 1280 × 550 的 RGB 图像</text>
+    </g>
+    <g class="flow">
+        <path d="M355 162V229"/>
+        <path d="M180 123H151V592H178"/>
+        <path d="M456 162V184H621V229"/>
+        <path d="M739 162V229"/>
+        <path d="M914 123H956V592H916"/>
+        <path d="M355 319V361"/>
+        <path d="M739 319V361"/>
+        <path d="M311 448V537"/>
+        <path d="M462 448V477H622V537"/>
+        <path d="M807 448V537"/>
+        <path d="M355 657V720"/>
+        <path d="M739 657V720"/>
+    </g>
+    <g class="code">
+        <text x="550" y="218">中心</text>
+        <text x="752" y="218">world[p]</text>
+        <text class="blue" x="325" y="521">id ≥ 0</text>
+        <text class="orange" x="636" y="521">id &lt; 0</text>
+        <text class="dim" transform="translate(141 454) rotate(-90)">body[id].mat</text>
+        <text class="dim" transform="translate(935 316) rotate(90)">floor[p]</text>
+    </g>
+</svg>

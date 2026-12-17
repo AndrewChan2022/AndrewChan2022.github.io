@@ -2,6 +2,12 @@
 
 ## Blog
 
+### [A Tiny CPU Ray Tracer in 250 Lines of C++](https://andrewchan2022.github.io/tiny-cpu-ray-tracer/)
+
+17 December 2026 · Rendering and C++ · [中文版](https://andrewchan2022.github.io/tiny-cpu-ray-tracer/zh/)
+
+How do 122 ellipsoids turn into two dancing robots? Drag a ray through a forearm, inspect the depth buffer and relight a frame from the retargeting demo.
+
 ### [One Motion, Two Skeletons: How Animation Retargeting Works](https://andrewchan2022.github.io/ikrigretarget/)
 
 17 December 2026 · Animation and C++ · [中文版](https://andrewchan2022.github.io/ikrigretarget/zh/)

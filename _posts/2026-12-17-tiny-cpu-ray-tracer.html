@@ -1,0 +1,148 @@
+---
+layout: ikrig
+renderer: true
+permalink: /tiny-cpu-ray-tracer/
+date: 2026-12-17 00:00:00 +0800
+lang: en
+title: "A Tiny CPU Ray Tracer in 250 Lines of C++"
+heading: "A Tiny CPU Ray Tracer <em>in 250 Lines of C++</em>"
+description: "Two dancing robots, 122 ellipsoids, and a CPU. Follow one frame from ray intersections to the last highlight on a plastic helmet."
+topic: "Rendering"
+demo: "Hip-hop and Flair rendered side by side on the CPU"
+left: "Source · 61 ellipsoids"
+right: "Target · 61 ellipsoids"
+flair: "Flair"
+hip: "Hip-hop"
+play: "Play"
+frame: "Frame number, starting at zero"
+rate: "Playback speed"
+caption: "The C++ renderer drew both dancers. Pause at frame 76 of Hip-hop to follow the examples below."
+nav_label: "Article sections"
+back: "Back to top"
+toc:
+    - target: robot
+      label: "Build a robot"
+    - target: ray
+      label: "Intersect a sphere"
+    - target: visibility
+      label: "Which surface wins?"
+    - target: light
+      label: "Relight the robot"
+    - target: plastic
+      label: "What makes it glossy?"
+    - target: contact
+      label: "Two kinds of shadow"
+    - target: cost
+      label: "What 60 fps means"
+    - target: reproduce
+      label: "Render it yourself"
+---
+<section id="robot">
+    <h2>What is the blue hand made of?</h2>
+    <p>Pause at <a href="#demo" data-pose="hip" data-frame="76">frame 76</a>. The blue dancer has one hand in front of its chest. You can make out the fingers’ direction, a seam at the wrist and a narrow reflection along the forearm. How much geometry does it take to draw that arm?</p>
+    <p><strong>Five ellipsoids and a sphere</strong> cover the forearm, wrist and hand. Three overlapping ellipsoids form the forearm, a small sphere makes the wrist, and two flattened ellipsoids point from the wrist toward the middle finger. The direction of that one finger is enough to suggest a whole hand.</p>
+    <p>These are the dancers from <a href="/ikrigretarget/">One Motion, Two Skeletons</a>. In that article I wanted to see whether a dance survived the trip from a 65-joint skeleton to a 112-joint skeleton. Here I want to show how I drew the result. Both characters use the same 61 shapes, even though the joint counts differ.</p>
+    <p>The <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/8514155ddf28f70a8d828d65e2e0710585d25a8f/tools/retarget_demo/scene.py#L32-L54">Python scene builder</a> takes two joint positions, aligns an ellipsoid’s long axis with the line between them and uses their separation to set its length. Each frame supplies new positions. The renderer needs only a center, three axes, three radii and a material index per shape.</p>
+    <p>The entire drawing stage fits in <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/8514155ddf28f70a8d828d65e2e0710585d25a8f/tools/retarget_demo/stage.cpp"><strong>245 lines of C++ in <code>stage.cpp</code></strong></a>. Pose capture, geometry generation and video encoding live outside that count. The renderer casts primary rays and shades the visible surfaces directly. It never has to trace a reflected ray.</p>
+</section>
+<section id="ray">
+    <h2>Make every arm a unit sphere</h2>
+    <p>A forearm is long, thin and constantly turning. A unit sphere is always the same shape. We can use one intersection routine for both by changing the coordinates of the ray.</p>
+    <p>Imagine a slice through the forearm. In the diagram, <var>t = 0</var> is directly above or below the center of the ellipse, and <var>t</var> increases to the right. Move the ray up until it just grazes the outline. The two intersections come together at exactly the same time in both views.</p>
+    {% include ray-cut.html %}
+    <p>To make the transformation, move the origin to the center of the ellipsoid. Measure each coordinate along the ellipsoid’s own axes, then divide by the corresponding radius. A point one long radius away and a point one short radius away now both sit one unit from the center.</p>
+    <p>Call the linear part of that transformation <var>M</var>. A ray starts at <var>O</var> with direction <var>D</var>. The ellipsoid is centered at <var>C</var>. Translation affects only the origin.</p>
+    <p class="formula">o = M(O − C) &nbsp; &nbsp; d = MD<br>‖o + td‖² = 1</p>
+    <p><strong>Keep the length of the transformed direction.</strong> Stretching the space changes the length of <var>d</var>. If we normalized it here, each ellipsoid would measure depth in different units. Leaving it alone makes the same <var>t</var> identify corresponding points in both spaces.</p>
+    <p>Expanding the squared length gives <var>at² + 2bt + c = 0</var>. Here is the core of the <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/8514155ddf28f70a8d828d65e2e0710585d25a8f/tools/retarget_demo/stage.cpp#L94-L119">intersection loop</a>, with shorter variable names.</p>
+    <pre><code>const float a = dot(d, d);
+const float b = dot(o, d);
+const float c = dot(o, o) - 1.0f;
+const float disc = b * b - a * c;
+if (disc &lt;= 0.0f)
+{
+    continue;
+}
+const float t = (sqrtf(disc) - b) / a;</code></pre>
+    <p>Why the plus sign before the square root? The orthographic camera uses parallel lines, and this code defines <code>view</code> pointing <em>toward</em> the camera. The larger root is the visible side. At exact tangency the code skips the sample.</p>
+    <p>On the unit sphere, the hit point itself is a normal. To bring it back to the ellipsoid, multiply by the transpose of <var>M</var> and normalize. Watch the green line in the left panel. It stays perpendicular to the surface even when it points away from the line through the center.</p>
+    <p class="formula">N = normalize(M<sup>T</sup> (o + td))</p>
+</section>
+<section id="visibility">
+    <h2>The hand and the chest want the same pixel</h2>
+    <p>Suppose the renderer draws the chest first. When it reaches the hand, a second intersection lands closer to the camera. If we had already calculated all the highlights on the chest, we would have to throw that work away.</p>
+    <p>The first pass keeps only the nearest hit at each sample. The second pass computes its color. This is <strong>deferred shading</strong>. Here is what the geometry buffer, or G-buffer, contains after the first pass.</p>
+    <figure>
+        <img src="/assets/ray/visibility.png" width="1696" height="760" loading="lazy" alt="The raised hand appears bright in the depth view. The next images show surface normals and a separate color for each ellipsoid.">
+        <figcaption>Hip-hop, frame 76. Depth picks the winner. The normal gives its orientation. The ID takes us back to the ellipsoid and its material.</figcaption>
+    </figure>
+    <p>Notice the extra colors on the forearm in the ID view. Several objects can share the same paint. The renderer needs to tell them apart when it checks for nearby surfaces.</p>
+    <figure>
+        <a href="/assets/ray/frame-graph.svg"><img src="/assets/ray/frame-graph.svg" width="1000" height="846" loading="lazy" alt="Two passes per robot. Surface hits feed the G-buffer and projected centers feed the floor shadow field. The object ID selects the shading path before supersampling."></a>
+        <figcaption>Follow the blue path for a robot sample and the orange path for the floor. Both dancers use both paths. Open the diagram to enlarge it.</figcaption>
+    </figure>
+</section>
+<section id="light">
+    <h2>Relight frame 76</h2>
+    <p>Start with <strong>Base</strong>, then switch to <strong>Final</strong>. The blue paint and the white helmet are already there in the first view. What gives them volume?</p>
+    <p>Drag the light azimuth and watch the bright spot travel across the helmet. Then raise the highlight exponent. The bright spot gets smaller while the silhouette stays put.</p>
+    {% include ray-light.html %}
+    <p>This experiment runs a JavaScript version of the renderer on the blue robot’s <a href="/assets/ray/hip-76.json">61 ellipsoids from frame 76</a>. The camera and pose stay fixed, so the browser can reuse the depth, normal and ID buffers whenever you change a light. That is another payoff of separating visibility from shading.</p>
+</section>
+<section id="plastic">
+    <h2>What makes the helmet look like plastic?</h2>
+    <p>Look for two different kinds of brightness. The broad patch tells you which way the shell faces. The small, concentrated spot tells you how polished it is. The C++ renderer <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/8514155ddf28f70a8d828d65e2e0710585d25a8f/tools/retarget_demo/stage.cpp#L157-L186">adds the following terms</a> to get that appearance.</p>
+    <figure>
+        <a href="/assets/ray/lighting.png"><img src="/assets/ray/lighting.png" width="1912" height="1068" loading="lazy" alt="The C++ renderer’s base color, diffuse, rim light, key and rim highlights, Fresnel, occlusion and final shading."></a>
+        <figcaption>Eight views from the C++ renderer. The isolated terms are shown at higher contrast. Compare the broad rim light with the thin Fresnel edge.</figcaption>
+    </figure>
+    <h3>Diffuse light and fill</h3>
+    <p>Let <var>N</var> be the surface normal, <var>L</var> the direction toward the main light and <var>V</var> the direction toward the viewer. All three have unit length. The diffuse term is largest where the normal points straight at the light.</p>
+    <p class="formula">D = max(0, N · L)<br>base multiplier = 0.62 + 0.44D + 0.15N<sub>z</sub> + 0.24E</p>
+    <p>The constant keeps the shaded side visible. The vertical component <var>N<sub>z</sub></var> brightens upward-facing surfaces. A small cool fill, <code>(4, 7, 11) × (1 − D)</code>, lifts the dark side. The last term, <var>E</var>, is diffuse light from a second direction behind the robot. Turn off <strong>Rim light</strong> to see the change along the shoulder.</p>
+    <h3>Two highlights and a bright outline</h3>
+    <p>The halfway vector <var>H</var> points between the light and the viewer. A surface facing that direction sends the strongest reflection toward us. The exponent <var>k</var> controls how quickly it fades as the surface turns.</p>
+    <p class="formula">H = normalize(L + V)<br>highlight = max(0, N · H)<sup>k</sup></p>
+    <p>At <var>N · H = 0.95</var>, an exponent of 28 leaves about 24% of the peak. At 43, only 11% remains. Those are the default exponents for the shell and visor. The visor also gets a stronger peak. The lab keeps its exponent 15 above the shell’s.</p>
+    <p>The rim light gets its own cool highlight with an exponent of 21. Now turn off both highlights. A thin bright edge survives because the <strong>Fresnel</strong> approximation depends on the viewing angle alone.</p>
+    <p class="formula">F = (1 − max(0, N · V))³</p>
+    <p>At the silhouette <var>N · V</var> approaches zero, so this term approaches one. Try rotating the main light. The key highlight moves, but the Fresnel edge stays in place. The cyan eyes stay bright too, because their material replaces the shaded color with a constant at the very end.</p>
+</section>
+<section id="contact">
+    <h2>Two kinds of darkness</h2>
+    <p>The small crease under the visor and the soft patch under a shoe look related. They come from different data. Switch between <a href="#light-lab">AO and Shadows</a> to see them separately.</p>
+    <h3>On the robot, compare depths</h3>
+    <p>The <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/8514155ddf28f70a8d828d65e2e0710585d25a8f/tools/retarget_demo/stage.cpp#L164-L181">ambient occlusion loop</a> checks eight neighbors on a 3 × 3 grid spaced seven output pixels apart. It ignores samples from the same ellipsoid. What matters is how far another part sticks out toward the camera.</p>
+    <p>A neighbor behind the surface contributes nothing. A neighbor 0.06 to 0.12 scene units closer contributes one. The weight rises smoothly from zero and fades back to zero by 0.32. This upper limit helps keep a hand well in front of the chest from leaving a dark halo on it.</p>
+    <p>Each full contribution reduces the shaded RGB value by 4.8%. Two give 9.6% darkening. This inexpensive screen-space approximation only sees the front layer of the image.</p>
+    <h3>On the floor, project each body part</h3>
+    <figure>
+        <img src="/assets/ray/floor.png" width="1928" height="532" loading="lazy" alt="A soft shadow field with a dark center under the lower shoe and a wider patch under the raised one, next to the rendered feet.">
+        <figcaption>The left panel amplifies the shadow field. The shoe on the right is closer to the ground and casts a tighter patch.</figcaption>
+    </figure>
+    <p>Every ellipsoid contributes a soft patch, even if another part hides it from the camera. The <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/8514155ddf28f70a8d828d65e2e0710585d25a8f/tools/retarget_demo/stage.cpp#L122-L139">first pass</a> projects its center down onto the floor and offsets X and Y by −0.17 times its height <var>h</var> above the floor. Height also determines the spread <var>s</var> and peak weight <var>w</var>.</p>
+    <p class="formula">s = 0.098 + 0.36h<br>w = min(0.29, 0.0017 / s²)</p>
+    <p>At distance <var>r</var> from the projected center, add <code>w × max(0, 1 − 0.2r² / s²)⁴</code> to the shadow buffer. The second pass caps the sum at 0.86 and subtracts a tinted shadow from the cached grid color. In the lab, <strong>Shadow spread</strong> multiplies <var>s</var> before computing the weight.</p>
+    <p>Move the main light again. The shadow stays put because its projection direction is fixed. Neither this effect nor AO casts a secondary ray. That shortcut also means a hand cannot cast a moving shadow across the chest.</p>
+</section>
+<section id="cost">
+    <h2>What does 60 fps mean here?</h2>
+    <p>Each frame contains 1280 × 550 pixels. The renderer shades four samples per pixel and averages them, so a pixel along a curved edge can be three parts helmet and one part background. That is 2,816,000 samples for both robots together.</p>
+    <p>Testing every sample against all 61 ellipsoids on its half would take about 172 million intersection tests per frame. Instead, the renderer projects a bounding square around each ellipsoid and tests only samples inside it. A wrist covers very little of the screen.</p>
+    <table>
+        <caption>Median wall time on an Intel Core i7-14700, Windows x64 Release build</caption>
+        <thead><tr><th scope="col">Clip</th><th scope="col">Frames</th><th scope="col">Render only</th><th scope="col">With H.264</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">Hip-hop</th><td>463</td><td>7.69 s<br>60.25 fps</td><td>8.60 s<br>53.83 fps</td></tr>
+            <tr><th scope="row">Flair</th><td>24</td><td>0.86 s<br>27.98 fps</td><td>1.17 s<br>20.52 fps</td></tr>
+        </tbody>
+    </table>
+    <p><strong>60.25 fps measures offline throughput.</strong> Eight <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/8514155ddf28f70a8d828d65e2e0710585d25a8f/tools/retarget_demo/stage.cpp#L223-L239">OpenMP threads</a> render different frames at the same time and send them to FFmpeg in order. The 15.43-second Hip-hop clip took 8.60 seconds to render and encode. These measurements tell us how long a batch takes. Interactive latency would need a separate test.</p>
+    <p>Each test used one warm-up and three timed runs with precomputed scenes. The first discarded the RGB stream. The second included the final MP4 write using x264, medium preset, CRF 17. Both exclude the build, pose capture, scene generation and output checks. The short Flair clip spreads startup costs over just 24 frames.</p>
+</section>
+<section id="reproduce">
+    <h2>Try one change in C++</h2>
+    <p>Open the <a href="https://github.com/AndrewChan2022/ikrigretarget/tree/main/tools/retarget_demo">demo directory on GitHub</a> for the Windows build instructions, FBX inputs and renderer source. After the first run, save a copy of the video. Change the shell’s highlight exponent from 28 to 80 in <code>stage.cpp</code>, then run this from <code>tools/retarget_demo</code> in PowerShell.</p>
+    <pre><code>.\.venv\Scripts\python.exe render.py --reuse-poses</code></pre>
+    <p>Compare the two helmets at frame 76. The highlight shrinks while the silhouette stays exactly where it was. You changed how the surface reflects light without changing a single joint.</p>
+</section>

@@ -42,6 +42,7 @@ toc:
     <p>先看街舞中两个舞者伸出手臂的动作。橙色舞者的手臂更短，但两人的动作节奏一致。再切换到第二段，暂停在<a href="#demo" data-pose="flair" data-frame="0">地板舞第 0 帧</a>。蓝色舞者双手撑地，两腿腾空。橙色舞者在同一时刻摆腿，左手腕却高了一截。两套姿态来自同一次重定向。算法到底保留了什么？</p>
     <p><strong>髋部轨迹按比例缩放，映射的关节继承旋转变化，关节之间的距离由目标骨架决定。</strong> 两条手臂长度不同，即使摆动的角度相同，手掌也会落在不同的位置。</p>
     <p>两个机器人展示的是 <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L1711-L1751"><code>RunRetargeter</code></a> 的输入和输出。我记录了模型空间下的关节变换，用关节位置和朝向绘制这两个机器人。两边使用相同的相机，并按各自的参考髋高归一化显示，这样就能排除文件尺度差异，直接比较身体比例。</p>
+    <p>想知道这两个机器人是怎么画出来的？在<a href="/tiny-cpu-ray-tracer/zh/">《用 250 行 C++ 写一个小巧的 CPU 光线追踪器》</a>中，你可以查看深度缓冲区，给第 76 帧里的蓝色机器人重新打光。</p>
 </section>
 <section id="mapping">
     <h2>先把骨骼对应起来</h2>

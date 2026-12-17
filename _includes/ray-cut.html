@@ -1,0 +1,57 @@
+{% assign zh = false %}
+{% if page.lang == 'zh-Hans' %}{% assign zh = true %}{% endif %}
+<figure id="ray-cut" class="lab" hidden>
+    <div class="lab-head">
+        <strong>{% if zh %}一条射线，两个坐标系{% else %}One ray, two coordinate systems{% endif %}</strong>
+        <button type="button" class="reset">{% if zh %}重置{% else %}Reset{% endif %}</button>
+    </div>
+    <div class="ray-titles">
+        <span>{% if zh %}世界空间{% else %}World space{% endif %}</span>
+        <span>{% if zh %}单位球空间{% else %}Unit sphere space{% endif %}</span>
+    </div>
+    <svg viewBox="0 0 640 268" role="img" aria-labelledby="ray-result">
+        <defs>
+            <pattern id="paper" width="16" height="16" patternUnits="userSpaceOnUse">
+                <circle cx="8" cy="6" r="1" fill="#ced9ed"/>
+            </pattern>
+            <linearGradient id="surface" x1="0" y1="0" x2="0.25" y2="1">
+                <stop stop-color="#f0f6ff"/>
+                <stop offset="1" stop-color="#afc9ff"/>
+            </linearGradient>
+            <marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0 0L6 3L0 6Z" fill="#162540"/>
+            </marker>
+        </defs>
+        <rect width="640" height="268" fill="url(#paper)"/>
+        <path d="M320 6V262" stroke="#d0daeb" stroke-width="2"/>
+        <g fill="url(#surface)" stroke="#2757c4" stroke-width="2.5">
+            <ellipse cx="160" cy="134" rx="110" ry="55" transform="rotate(-26 160 134)"/>
+            <circle cx="480" cy="134" r="84"/>
+        </g>
+        <g stroke="#7594c5" stroke-width="1.7" stroke-dasharray="5 5" fill="none">
+            <path d="M50 134H270M160 79V189" transform="rotate(-26 160 134)"/>
+            <path d="M396 134H564M480 50V218"/>
+        </g>
+        {% for center in (1..2) %}
+        <g class="ray-line">
+            <line class="beam" stroke="#162540" stroke-width="3" marker-end="url(#arrowhead)"/>
+            <g class="contacts" stroke="white" stroke-width="3">
+                <circle class="far" r="8" fill="#c44c12"/>
+                <line class="normal" stroke="#08836a" stroke-width="4" stroke-linecap="round"/>
+                <circle class="near" r="9" fill="#2149ca"/>
+            </g>
+        </g>
+        {% endfor %}
+    </svg>
+    <div class="ray-key">
+        <span>{% if zh %}远交点{% else %}Far hit{% endif %}</span>
+        <span>{% if zh %}可见交点{% else %}Visible hit{% endif %}</span>
+        <span>{% if zh %}法线{% else %}Normal{% endif %}</span>
+    </div>
+    <div class="ray-control">
+        <label for="ray-height">{% if zh %}射线高度{% else %}Ray height{% endif %}</label>
+        <input id="ray-height" type="range" min="-125" max="125" step="1" value="68">
+        <output for="ray-height" id="ray-result"></output>
+    </div>
+    <figcaption>{% if zh %}上下拖动左图中的射线，或者移动滑块。箭头指向相机。{% else %}Drag vertically in the left panel or move the slider. The arrows point toward the camera.{% endif %}</figcaption>
+</figure>
