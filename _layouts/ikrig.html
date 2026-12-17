@@ -33,7 +33,7 @@
     <main>
         <article>
             <header class="intro">
-                <p class="label">{{ page.topic }} / <a href="https://github.com/AndrewChan2022/ikrigretarget">ikrigretarget ↗</a></p>
+                <p class="label">{{ page.topic }} / <a href="https://github.com/AndrewChan2022/ikrigretarget">{% if page.lang == 'en' %}GitHub source{% else %}GitHub 源码{% endif %} · ikrigretarget ↗</a></p>
                 <h1>{{ page.heading }}</h1>
                 <p>{{ page.description }}</p>
             </header>
