@@ -1,0 +1,106 @@
+---
+layout: ikrig
+permalink: /ikrigretarget/
+samples: [0, 0.1450936, 0.2901872, 0.43527933, 1]
+date: 2026-12-17 00:00:00 +0800
+lang: "en"
+title: "One Motion, Two Skeletons: How Animation Retargeting Works"
+heading: "One Motion, <em>Two Skeletons</em>"
+description: "How do you transfer a dance to a character with shorter arms and two extra spine joints? Follow the C++ retargeter from the hips to the fingertips."
+topic: "Animation"
+demo: "Synchronized playback of the source rig on the left and retargeted pose on the right"
+left: "Source · 65 joints"
+right: "Target · 112 joints"
+flair: "Flair"
+hip: "Hip-hop"
+play: "Play"
+frame: "Frame number, starting at zero"
+rate: "Playback speed"
+caption: "Both figures use the same reference hip height for display. Drag the timeline to pause and compare a frame."
+nav_label: "Article sections"
+back: "Back to top"
+toc:
+    - target: motion
+      label: "The hand contact"
+    - target: mapping
+      label: "Chain mapping"
+    - target: space
+      label: "Transform spaces"
+    - target: root
+      label: "Root motion"
+    - target: spine
+      label: "Chain interpolation"
+    - target: rotation
+      label: "Rotation and FK"
+    - target: limits
+      label: "Reach and IK"
+    - target: code
+      label: "Source and setup"
+---
+<section id="motion">
+    <h2>Watch the supporting hand</h2>
+    <p>Pause at <a href="#demo" data-pose="flair" data-frame="0">frame 0 of Flair</a>. The blue dancer balances on its hands with both legs in the air. The orange dancer swings its legs at the same instant, but its left wrist sits higher. Both poses came out of the same retargeting pass. What did the algorithm preserve?</p>
+    <p><strong>The hips follow a scaled path. Each mapped joint inherits a change in orientation. The target skeleton supplies the distances between joints.</strong> With different arm lengths, the same swing can put the two hands in different places.</p>
+    <p>The two robots visualize the input and output of <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L1711-L1751"><code>RunRetargeter</code></a>. I recorded the joint transforms in model space and drew simple articulated bodies around them. The same camera shows both rigs. Their reference hip heights set the display scale, so a difference in file units cannot hide a difference in proportions.</p>
+</section>
+<section id="mapping">
+    <h2>Map the anatomy</h2>
+    <p>The source has 65 joints and the target has 112. Even a perfect name lookup would leave a question unanswered. Which of the three joints in the source spine should drive the fourth joint in the target spine?</p>
+    <p>The <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/test/main.cpp#L265-L418">Flair configuration</a> names the start and end of each chain on each rig, then pairs the chains. A chain can also contain a single joint. That lets us pair elbows directly and interpolate along the spine.</p>
+    <table>
+        <thead><tr><th>Role</th><th>Source</th><th>Target</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">Root</th><td>mixamorig:Hips</td><td>Rol01_Torso01HipCtrlJnt_M</td></tr>
+            <tr><th scope="row">Spine</th><td>mixamorig:Spine → mixamorig:Spine2</td><td>Rol01_Torso0102Jnt_M → Rol01_Neck0101Jnt_M</td></tr>
+            <tr><th scope="row">Left elbow</th><td>mixamorig:LeftForeArm</td><td>Rol01_Arm01Low01Jnt_L</td></tr>
+        </tbody>
+    </table>
+    <p>Both files use Y as the up axis. The example brings them into the same right-handed, Z-up coordinate system. Each rig also has its own T-pose. That reference tells us how the joints are oriented before the dance starts.</p>
+</section>
+<section id="space">
+    <h2>From a local pose to a global pose</h2>
+    <p>A wrist keyframe describes the wrist relative to its parent. To locate the wrist in the model, we also need the elbow, shoulder, chest and pelvis. Walk the hierarchy from parents to children and compose each local transform with its parent’s global transform. Here “global” means model space.</p>
+    <pre><code>// IKRigUtils::FPoseToGlobal
+globalpose[jointId] = localpose[jointId] * globalpose[parentId];</code></pre>
+    <p>Read that line in the project’s <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/IKRigUtils.cpp#L420-L439">FTransform</a> convention. The left transform acts first. In column-vector matrix notation, the same operation is <var>G</var><sub>child</sub> = <var>G</var><sub>parent</sub> <var>L</var><sub>child</sub>. Quaternion multiplication follows its own rightmost-first convention. Mixing the two orders can send a wrist around the wrong axis.</p>
+</section>
+<section id="root">
+    <h2>Scale the path of the hips</h2>
+    <p>With the default offsets and blend settings, <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L1361-L1430"><code>FRootRetargeter</code></a> divides the source root position by the source reference height and multiplies by the target reference height. The ratio applies to all three coordinates.</p>
+    <p class="formula"><span>p<sub>t</sub>(f) = p<sub>s</sub>(f) × h<sub>t</sub> / h<sub>s</sub></span><br><span>692.766 / 99.792 ≈ 6.942</span></p>
+    <p>In <a href="#demo" data-pose="hip" data-frame="231">frame 231 of Hip-hop</a>, the source hip is at x = 85.935 and the target hip is at x = 596.568 in their respective working units. Divide each by its own reference height and both land at about 0.861. That is why the dancers travel together on screen.</p>
+    <p>This setup uses <code>RootZ</code> on both sides. If the reference floor is offset, <code>RootZMinusGroundZ</code> measures the height relative to a designated ground joint. Choose a root with meaningful height, typically the pelvis. A scene origin at floor level makes a poor denominator.</p>
+</section>
+<section id="spine">
+    <h2>Three spine joints drive five</h2>
+    <p>Imagine stretching a tape measure along each reference spine. Start at zero, add the length of each segment and divide by the total. The resulting parameter <var>u</var> runs from 0 to 1. <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L492-L529"><code>CalculateBoneParameters</code></a> does this once, so the sample locations stay fixed as the back bends.</p>
+    {% include ikrig-chain.html %}
+    <p>Take the third target joint at <var>u</var> = 0.290. It falls between <code>Spine</code> at 0 and <code>Spine1</code> at 0.466. Its local interpolation weight is 0.290 / 0.466 ≈ 0.623. Even the fourth target joint, at 0.435, lies inside that first source segment. Pairing by index would miss this.</p>
+    <p>In the default interpolated mode, <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L1020-L1077"><code>GetTransformAtParam</code></a> samples both the current and reference source transforms at that same <var>u</var>. Position and scale use linear interpolation. Rotation uses <code>FastLerp</code> followed by normalization. A single-joint chain simply returns its only transform.</p>
+</section>
+<section id="rotation">
+    <h2>Transfer the change in rotation</h2>
+    <p>Before sampling, the decoder updates any unmapped parents between chains. It then rebuilds the source chain from its current local transforms under an aligned parent. This parent follows the target’s current parent while retaining the original offset between the two parent frames. A shoulder can now follow an already retargeted chest.</p>
+    <p>Let <var>q</var><sub>s</sub> be the sampled, aligned source rotation. The superscript 0 marks a reference rotation. The decoder removes the source reference orientation, then applies the resulting delta to the target reference orientation.</p>
+    <p class="formula"><span>Δq = q<sub>s</sub> (q<sub>s</sub><sup>0</sup>)<sup>−1</sup></span><br><span>q<sub>t</sub> = Δq q<sub>t</sub><sup>0</sup></span></p>
+    <p>A useful check is to feed in the source reference pose. The delta becomes the identity, and the target keeps its own reference rotation. This also explains why copying the source quaternion directly can twist a forearm whose local axes differ.</p>
+    <pre><code>FQuat RotationDelta = SourceCurrentRotation * SourceInitialRotation.Inverse();
+FQuat OutRotation = RotationDelta * TargetInitialRotation;</code></pre>
+    <p>With FK translation set to <code>None</code>, the decoder transforms each target joint’s original local offset by its updated parent. The shoulder rotation moves the elbow, then the elbow rotation moves the wrist. This is forward kinematics (FK). The code also adds the source scale change to the target reference scale.</p>
+</section>
+<section id="limits">
+    <h2>Why the hand can miss the floor</h2>
+    <p>Return to <a href="#demo" data-pose="flair" data-frame="0">frame 0 of Flair</a>. Add the lengths of the upper arm and forearm, then divide by reference hip height. On the left side I measured <strong>0.551</strong> for the source and <strong>0.487</strong> for the target. The target has about 12% less reach by that measure. Its shoulder position and the chain alignment also affect the final wrist position.</p>
+    <p>The source wrist is at z = −0.030 and the target wrist at z = +0.058 in those same normalized coordinates. This difference is measurable before rendering. No step has told the wrist to stay on a contact plane.</p>
+    <p>To enforce contact, a solver would need a hand goal and a way to adjust the arm, and possibly the torso if the goal is out of reach. In this revision <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L1783-L1795"><code>RunIKRetarget</code></a> and pole-vector matching are empty. Both clips show root motion and FK only.</p>
+</section>
+<section id="code">
+    <h2>Reproduce the two clips</h2>
+    <p>I used <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/test/main.cpp#L573-L585">case_Flair()</a> at revision <a href="https://github.com/AndrewChan2022/ikrigretarget/tree/07c6d53a089970bfd545c75aa5712774a6c33573">07c6d53</a>. The test program selects <code>case_Flair2()</code> by default. Change the selection in <code>main</code> to <code>case_Flair()</code> for the floor move. For the second clip, keep the mapping and replace only the animation file.</p>
+    <pre><code>TestCase testCase = case_Flair();
+// For the hip-hop clip, uncomment the following line.
+// testCase.srcAnimationFile = "Robot Hip Hop Dance.fbx";</code></pre>
+    <p>Both runs use <code>Y_Bot.fbx</code> as the source reference, <code>3D_Avatar2_Rig_0723.fbx</code> as the target and <code>3D_Avatar2_Rig_0723_itpose.fbx</code> as its reference. The processor produced 24 frames at 24 fps for Flair and 463 at 30 fps for Hip-hop. The player starts Flair at half speed.</p>
+    <p>In the <a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/test/src/ikrigretargetapi.cpp#L348-L394">FBX loop</a>, capture <code>inpose</code> and <code>outpose</code> just after the call to <code>RunRetargeter</code>. These are the transforms used for the figures above. The normal export path converts the result back to local joint transforms and the target coordinate system for writing to FBX.</p>
+    <p><a href="https://github.com/AndrewChan2022/ikrigretarget/blob/07c6d53a089970bfd545c75aa5712774a6c33573/code/SoulIKRetargetProcessor.cpp#L733-L954">Read the FK decoder</a> · <a href="/assets/ikrig/flair.mp4">Flair MP4</a> · <a href="/assets/ikrig/hip.mp4">Hip-hop MP4</a></p>
+</section>

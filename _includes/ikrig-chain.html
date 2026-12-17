@@ -1,0 +1,27 @@
+<figure id="chains">
+    <strong class="source">{% if page.lang == 'en' %}Source · 3 joints{% else %}源骨架 · 3 个关节{% endif %}</strong>
+    <div class="rail source" aria-hidden="true">
+        <i style="left:0"></i>
+        <i style="left:46.57244%"></i>
+        <i style="left:100%"></i>
+        <b></b>
+    </div>
+    <strong class="target">{% if page.lang == 'en' %}Target · 5 joints{% else %}目标骨架 · 5 个关节{% endif %}</strong>
+    <div class="rail target" aria-hidden="true">
+        <i style="left:0"></i>
+        <i style="left:14.50936%"></i>
+        <i style="left:29.01872%"></i>
+        <i style="left:43.527933%"></i>
+        <i style="left:100%"></i>
+        <b></b>
+    </div>
+    <label for="position">{% if page.lang == 'en' %}Sample a position along the chain{% else %}沿骨骼链选择采样位置{% endif %}</label>
+    <input id="position" type="range" min="0" max="1" step="any" value="0.2901872">
+    <div class="samples">
+        {% for value in page.samples %}
+        <button type="button" data-value="{{ value }}">{{ value | round: 3 }}</button>
+        {% endfor %}
+    </div>
+    <output for="position">u = 0.290</output>
+    <figcaption>{% if page.lang == 'en' %}The circles mark the same normalized distance. Choose a target joint to see the source weights before quaternion normalization.{% else %}两个圆环标出相同的归一化距离。选择目标关节，查看四元数归一化前的源关节插值权重。{% endif %}</figcaption>
+</figure>

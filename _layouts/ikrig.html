@@ -1,0 +1,80 @@
+---
+---
+<!doctype html>
+<html lang="{{ page.lang }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page.title | escape }}</title>
+    <meta name="description" content="{{ page.description | escape }}">
+    <meta property="og:title" content="{{ page.title | escape }}">
+    <meta property="og:description" content="{{ page.description | escape }}">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://andrewchan2022.github.io/assets/ikrig/poster.jpg">
+    <link rel="alternate" hreflang="en" href="/ikrigretarget/">
+    <link rel="alternate" hreflang="zh-Hans" href="/ikrigretarget/zh/">
+    <link rel="alternate" hreflang="x-default" href="/ikrigretarget/">
+    <link rel="stylesheet" href="/assets/search/essay.css?v=2">
+    <link rel="stylesheet" href="/assets/dfise/article.css">
+    <link rel="stylesheet" href="/assets/ikrig/post.css">
+    <script defer src="/assets/dfise/language.js"></script>
+    <script defer src="/assets/ikrig/player.js"></script>
+    <script defer src="/assets/ikrig/chain.js"></script>
+</head>
+<body id="top">
+    <header class="mast">
+        <a href="/">← Blog</a>
+        <time datetime="2026-12-17">{% if page.lang == 'en' %}17 December 2026{% else %}2026 年 12 月 17 日{% endif %}</time>
+        <div class="languages">
+            <a lang="en" hreflang="en" href="/ikrigretarget/"{% if page.lang == 'en' %} aria-current="page"{% endif %}>English</a>
+            <a lang="zh-Hans" hreflang="zh-Hans" href="/ikrigretarget/zh/"{% if page.lang == 'zh-Hans' %} aria-current="page"{% endif %}>中文</a>
+        </div>
+    </header>
+    <main>
+        <article>
+            <header class="intro">
+                <p class="label">{{ page.topic }} / <a href="https://github.com/AndrewChan2022/ikrigretarget">ikrigretarget ↗</a></p>
+                <h1>{{ page.heading }}</h1>
+                <p>{{ page.description }}</p>
+            </header>
+            <figure id="demo" aria-label="{{ page.demo }}">
+                <div class="legend">
+                    <span>{{ page.left }}</span>
+                    <span>{{ page.right }}</span>
+                </div>
+                <video width="1280" height="550" playsinline muted loop controls preload="metadata" poster="/assets/ikrig/poster.jpg" src="/assets/ikrig/flair.mp4" aria-label="{{ page.demo }}"></video>
+                <div class="transport" hidden>
+                    <div class="clips">
+                        <button type="button" data-clip="flair" aria-pressed="true">{{ page.flair }}</button>
+                        <button type="button" data-clip="hip" aria-pressed="false">{{ page.hip }}</button>
+                    </div>
+                    <button type="button" id="play">{{ page.play }}</button>
+                    <input id="frame" type="range" min="0" max="23" value="0" aria-label="{{ page.frame }}">
+                    <output for="frame">0 / 23</output>
+                    <select id="rate" aria-label="{{ page.rate }}">
+                        <option value="0.25">0.25×</option>
+                        <option value="0.5" selected>0.5×</option>
+                        <option value="1">1×</option>
+                    </select>
+                </div>
+                <figcaption>{{ page.caption }}</figcaption>
+                <noscript><a href="/assets/ikrig/hip.mp4">{{ page.hip }} (MP4)</a></noscript>
+            </figure>
+            <div class="layout">
+                <nav aria-label="{{ page.nav_label }}">
+                    {% for item in page.toc %}
+                    <a href="#{{ item.target }}">{{ item.label }}</a>
+                    {% endfor %}
+                </nav>
+                <div class="prose">
+                    {{ content }}
+                </div>
+            </div>
+        </article>
+    </main>
+    <footer class="mast">
+        <a href="/">← Blog</a>
+        <a href="#top">{{ page.back }} ↑</a>
+    </footer>
+</body>
+</html>
