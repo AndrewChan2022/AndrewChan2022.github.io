@@ -2,6 +2,12 @@
 
 ## Blog
 
+### [Elad Gil on AI’s 10× Acceleration in 2027](https://andrewchan2022.github.io/ai-10x-2027/)
+
+19 December 2026 · From X · [中文版](https://andrewchan2022.github.io/ai-10x-2027/zh/)
+
+Elad Gil’s post introducing his predictions for 2027, with links to the full essay in English and Chinese.
+
 ### [A Tiny CPU Ray Tracer in 250 Lines of C++](https://andrewchan2022.github.io/tiny-cpu-ray-tracer/)
 
 17 December 2026 · Rendering and C++ · [中文版](https://andrewchan2022.github.io/tiny-cpu-ray-tracer/zh/)
