@@ -16,7 +16,6 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="{{ page.diagram_alt | escape }}">
     <meta name="twitter:card" content="summary_large_image">
-    <script defer src="/assets/dfise/language.js"></script>
     {% assign article_url = page.permalink | replace: '/zh/', '/' %}
     <link rel="alternate" hreflang="en" href="{{ article_url }}">
     <link rel="alternate" hreflang="zh-Hans" href="{{ article_url }}zh/">
@@ -24,17 +23,14 @@
     <link rel="stylesheet" href="/assets/search/essay.css?v=2">
     <link rel="stylesheet" href="/assets/search/language.css">
     <style>
-        .byline {
-            margin: 1.2rem 0 0;
-            color: var(--dim);
-            font-size: 16px;
-        }
-
-        .byline time {
-            display: inline;
+        .source {
+            display: inline-block;
+            margin-top: 1.2rem;
+            font-weight: 600;
         }
 
         .lead {
+            margin-bottom: 2rem;
             font-size: clamp(21px, 2.15vw, 27px);
         }
 
@@ -42,50 +38,6 @@
             .hero img {
                 width: min(100%, 400px);
             }
-        }
-
-        .prose figure {
-            padding: clamp(10px, 2vw, 24px);
-        }
-
-        .prose img {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-
-        figcaption {
-            font: inherit;
-            font-size: 15px;
-            letter-spacing: normal;
-            text-align: center;
-            color: var(--dim);
-            margin: .7rem 0 0;
-        }
-
-        .editions {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-            gap: 1.25rem;
-            margin-top: 2rem;
-        }
-
-        .editions a {
-            border-top: 2px solid var(--blue);
-            padding-top: .8em;
-            font-weight: 650;
-            text-decoration: none;
-        }
-
-        .editions a:hover {
-            text-decoration: underline;
-        }
-
-        .editions small {
-            display: block;
-            font-size: 14px;
-            font-weight: 400;
-            color: var(--dim);
         }
     </style>
 </head>
@@ -105,29 +57,11 @@
                 <div>
                     <p class="label">{% if page.lang == 'en' %}Essay summary{% else %}文章摘要{% endif %} · Elad Gil</p>
                     <h1>{{ page.heading }}</h1>
-                    <p class="byline"><a href="{{ source }}">@eladgil ↗</a> · <time datetime="2026-12-17T20:46:29Z">{% if page.lang == 'en' %}17 December 2026{% else %}2026 年 12 月 17 日{% endif %} UTC</time></p>
+                    <a class="source" href="{{ source }}" hreflang="en">{% if page.lang == 'en' %}Read the essay on X ↗{% else %}在 X 上阅读英文原文 ↗{% endif %}</a>
                 </div>
                 <img src="/assets/ai-2027/{{ page.diagram }}" width="540" height="360" alt="{{ page.diagram_alt | escape }}">
             </header>
-            <p class="lead">{{ page.lead }}</p>
-            <div class="layout">
-                <nav aria-label="{% if page.lang == 'en' %}Contents{% else %}目录{% endif %}">
-                    {% for topic in page.topics %}
-                    <a href="#{{ topic[0] }}">{{ topic[1] }}</a>
-                    {% endfor %}
-                </nav>
-                <div class="prose">
-                    {{ content }}
-                    <section id="source">
-                        <h2>{% if page.lang == 'en' %}The original essay{% else %}延伸阅读{% endif %}</h2>
-                        <p>{% if page.lang == 'en' %}In his <a href="{{ source }}">introduction on X</a>, Gil cautions that many of his predictions may be wrong. The illustrations here are conceptual and use no measured data.{% else %}Gil 在 <a href="{{ source }}">X 上的引言</a>中提醒读者，他的许多预测都可能出错。本文配图仅用于说明概念，曲线不代表实测数据。{% endif %}</p>
-                        <div class="editions">
-                            <a href="https://x.com/i/article/2133660391771426816" hreflang="en">{% if page.lang == 'en' %}Read the full essay ↗{% else %}阅读英文原文 ↗{% endif %}<small>Elad Gil · X</small></a>
-                            <a href="https://fisherdaddy.com/posts/ai-10x-acceleration-in-2027-elad-gil/" hreflang="zh-Hans">{% if page.lang == 'en' %}Read the Chinese translation ↗{% else %}阅读中文全译 ↗{% endif %}<small>{% if page.lang == 'en' %}Translated by wanning · FisherAI{% else %}wanning 译 · FisherAI{% endif %}</small></a>
-                        </div>
-                    </section>
-                </div>
-            </div>
+            <p class="lead">{{ page.description | escape }}</p>
         </article>
     </main>
 </body>

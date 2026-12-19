@@ -6,7 +6,7 @@
 
 19 December 2026 · Essay summary · [中文版](https://andrewchan2022.github.io/ai-10x-2027/zh/)
 
-Why does AI progress feel sudden in some fields and invisible in others? An illustrated summary of Elad Gil’s predictions about adoption, teams of agents and AI improving its own successors.
+Elad Gil predicts that in 2027, teams of AI agents will accelerate research and engineering even as most organizations struggle to keep up with what the models can do.
 
 ### [A Tiny CPU Ray Tracer in 250 Lines of C++](https://andrewchan2022.github.io/tiny-cpu-ray-tracer/)
 
