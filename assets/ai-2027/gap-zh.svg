@@ -1,0 +1,11 @@
+---
+layout: none
+---
+{% capture drawing %}{% include_relative gap.svg %}{% endcapture %}
+{{ drawing
+    | replace: 'Model capability', '模型能力'
+    | replace: 'Awareness', '公众认知'
+    | replace: 'Adoption', '实际应用'
+    | replace: 'MODEL RELEASE', '模型发布'
+    | replace: 'TIME', '时间'
+}}

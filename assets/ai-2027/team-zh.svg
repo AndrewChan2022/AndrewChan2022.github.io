@@ -1,0 +1,11 @@
+---
+layout: none
+---
+{% capture drawing %}{% include_relative team.svg %}{% endcapture %}
+{{ drawing
+    | replace: 'Explore', '探索'
+    | replace: 'Build', '实现'
+    | replace: 'Test', '测试'
+    | replace: 'One task', '同一任务'
+    | replace: 'Review', '审核'
+}}

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 360" fill="none">
+    <defs>
+        <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+            <circle cx="7" cy="7" r="0.9" fill="#cdd6e7"/>
+        </pattern>
+        <pattern id="pins" width="8" height="8" patternUnits="userSpaceOnUse">
+            <rect x="1" y="1" width="4" height="4" rx="1" fill="#b9d2ff"/>
+        </pattern>
+        <g id="node">
+            <circle r="16" fill="#faf9f5" stroke="currentColor" stroke-width="1.5"/>
+            <circle r="10" fill="currentColor"/>
+            <circle r="3.5" fill="white"/>
+        </g>
+        <g id="stack" stroke-linejoin="round">
+            <path d="M-66 0L0 34L66 0V8L0 42L-66 8Z" fill="#153592"/>
+            <path d="M-66 0L0 -34L66 0L0 34Z" fill="#e3ebff" stroke="#2149ca" stroke-width="2"/>
+            <path d="M0 34L66 0V8L0 42Z" fill="#7295ee"/>
+        </g>
+    </defs>
+    <rect width="540" height="360" fill="url(#dots)"/>
+    <path d="M458 63V126M458 157V265" stroke="#a9b7d2" stroke-dasharray="4 6" stroke-width="1.6"/>
+    <g stroke="#2149ca">
+        <g stroke-width="1.3" opacity=".46">
+            <path d="M94 251C262 251 273 34 458 34"/>
+            <path d="M94 251C267 251 278 42 458 42"/>
+            <path d="M94 251C272 251 283 50 458 50"/>
+            <path d="M94 251C277 251 288 58 458 58"/>
+            <path d="M94 251C287 251 298 74 458 74"/>
+            <path d="M94 251C292 251 303 82 458 82"/>
+            <path d="M94 251C297 251 308 90 458 90"/>
+            <path d="M94 251C302 251 313 98 458 98"/>
+        </g>
+        <path d="M94 251C282 251 293 66 458 66" stroke-width="4"/>
+    </g>
+    <g stroke="#06766e">
+        <g stroke-width="1.4" opacity=".45">
+            <path d="M94 251C252 251 312 168 458 168"/>
+            <path d="M94 251C252 251 313 174 458 174"/>
+            <path d="M94 251C252 251 314 186 458 186"/>
+            <path d="M94 251C252 251 315 192 458 192"/>
+        </g>
+        <path d="M94 251C252 251 314 180 458 180" stroke-width="4"/>
+    </g>
+    <g stroke="#c34a17">
+        <path d="M94 251C234 251 314 240 458 240M94 251C234 251 314 254 458 254" opacity=".48" stroke-width="1.5"/>
+        <path d="M94 251C234 251 314 247 458 247" stroke-width="4"/>
+    </g>
+    <use href="#node" x="458" y="66" color="#2149ca"/>
+    <use href="#node" x="458" y="180" color="#06766e"/>
+    <use href="#node" x="458" y="247" color="#c34a17"/>
+    <g transform="translate(84 247)">
+        <use href="#stack" y="32"/>
+        <use href="#stack" y="16"/>
+        <use href="#stack"/>
+        <g transform="matrix(1 .515 -1 .515 0 0)">
+            <rect x="-27" y="-27" width="54" height="54" rx="4" fill="#2149ca"/>
+            <rect x="-22" y="-22" width="44" height="44" fill="url(#pins)"/>
+        </g>
+    </g>
+    <g font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="600" text-anchor="end">
+        <text x="496" y="24" fill="#2149ca">Model capability</text>
+        <text x="496" y="151" fill="#08665f">Awareness</text>
+        <text x="496" y="289" fill="#aa3b11">Adoption</text>
+    </g>
+    <g fill="#51627d" font-family="Consolas, monospace" font-size="15" letter-spacing="1">
+        <text x="25" y="343">MODEL RELEASE</text>
+        <text x="490" y="343" text-anchor="end">TIME</text>
+    </g>
+    <path d="M171 337H429M423 332L429 337L423 342" stroke="#8695af" stroke-width="1.5"/>
+</svg>
