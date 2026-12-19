@@ -1,5 +1,5 @@
 theme: jekyll-theme-minimal
 title: AndrewChan
 # Public GoatCounter site code. Leave blank to disable analytics.
-goatcounter:
+goatcounter: andrewchan2022
 description: Computational geometry, meshes, point clouds, SDFs and voxels. <br> Computer graphics, ray tracing, volume rendering and physics simulation. <br> LLMs, AI agents, reinforcement learning (RL) and world models.
