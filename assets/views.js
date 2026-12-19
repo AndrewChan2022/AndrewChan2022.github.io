@@ -1,9 +1,6 @@
-async function loadPageViews(tracker)
+async function loadPageViews(endpoint, path)
 {
-    // Use the same canonical path for counting and display, including /zh/.
-    const settings = JSON.parse(tracker.dataset.goatcounterSettings);
-    const path = encodeURIComponent(settings.path);
-    const url = new URL(`/counter/${path}.json`, tracker.dataset.goatcounter);
+    const url = new URL(`/counter/${encodeURIComponent(path)}.json`, endpoint);
     const response = await fetch(url, { credentials: "omit" });
     if (!response.ok)
     {
@@ -32,19 +29,47 @@ function showPageViews(element, count)
     element.hidden = false;
 }
 
+function addSiteStats(credit, endpoint)
+{
+    const total = document.createElement("span");
+    const link = document.createElement("a");
+    link.href = new URL("/", endpoint).href;
+    link.textContent = "GoatCounter";
+    credit.append(document.createElement("br"), total, "Stats by ", link);
+    return total;
+}
+
 async function updatePageViews()
 {
     const element = document.querySelector(".page-views");
     const tracker = document.querySelector("script[data-goatcounter]");
-    if (!element || !tracker)
+    if (!tracker)
     {
         return;
     }
 
+    const endpoint = tracker.dataset.goatcounter;
+    const { path } = JSON.parse(tracker.dataset.goatcounterSettings);
+    const credit = path === "/" && document.querySelector("footer small");
+    if (!element && !credit)
+    {
+        return;
+    }
+
+    const total = credit && addSiteStats(credit, endpoint);
     try
     {
-        const count = await loadPageViews(tracker);
-        if (count !== null)
+        const count = await loadPageViews(endpoint, total ? "TOTAL" : path);
+        if (count === null)
+        {
+            return;
+        }
+        if (total)
+        {
+            const unit = count === 1 ? "site view" : "site views";
+            total.textContent = `${count.toLocaleString("en")} ${unit} · `;
+        }
+        else
         {
             showPageViews(element, count);
         }
