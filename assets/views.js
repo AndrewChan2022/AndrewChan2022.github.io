@@ -2,14 +2,15 @@ async function loadPageViews(endpoint, path)
 {
     const url = new URL(`/counter/${encodeURIComponent(path)}.json`, endpoint);
     const response = await fetch(url, { credentials: "omit" });
-    if (!response.ok)
+    // GoatCounter returns a JSON zero with HTTP 404 until the first visit.
+    if (!response.ok && response.status !== 404)
     {
         return null;
     }
 
     const { count } = await response.json();
     // GoatCounter sends a formatted integer, including thousands separators.
-    const digits = String(count).replace(/[,\s.\u2009\u202f]/g, "");
+    const digits = String(count).replace(/[,\s.]/g, "");
     if (!/^\d+$/.test(digits) || !Number.isSafeInteger(Number(digits)))
     {
         return null;
