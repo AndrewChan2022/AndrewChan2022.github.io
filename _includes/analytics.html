@@ -1,0 +1,10 @@
+{% if jekyll.environment == 'production' and site.goatcounter %}
+    {% assign tracked_path = page.url | replace: '/index.html', '/' %}
+    <script async src="https://gc.zgo.at/count.js"
+            data-goatcounter="https://{{ site.goatcounter | escape }}.goatcounter.com/count"
+            data-goatcounter-settings='{"path": {{ tracked_path | jsonify | escape }}}'></script>
+    {% if include.article %}
+        <link rel="stylesheet" href="/assets/views.css">
+        <script defer src="/assets/views.js"></script>
+    {% endif %}
+{% endif %}

@@ -1,0 +1,32 @@
+.post-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .2rem .85rem;
+}
+
+.page-views:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: .3em;
+    white-space: nowrap;
+    font: 14px/1.5 Consolas, "Courier New", monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+    .post-meta time {
+        display: none;
+    }
+
+    .page-views:not([hidden]) {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 380px) {
+    .page-views svg {
+        display: none;
+    }
+}

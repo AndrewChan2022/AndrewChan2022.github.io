@@ -9,6 +9,7 @@ description: "Explore 20 bilingual game development cards and try a lakeside sce
 <head>
     <meta charset="utf-8">
     {% include icons.html %}
+    {% include analytics.html article=true %}
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ page.title | escape }} · AndrewChan</title>
     <meta name="description" content="{{ page.description | escape }}">
@@ -22,7 +23,10 @@ description: "Explore 20 bilingual game development cards and try a lakeside sce
 <body id="top">
     <header class="mast">
         <a href="/" class="home">AndrewChan</a>
-        <time datetime="2026-12-16">16 Dec 2026</time>
+        <span class="post-meta">
+            <time datetime="2026-12-16">16 Dec 2026</time>
+            {% include views.html %}
+        </span>
     </header>
     <main>
         <article>

@@ -5,6 +5,7 @@
 <head>
     <meta charset="utf-8">
     {% include icons.html %}
+    {% include analytics.html article=true %}
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ page.title | escape }}</title>
     <meta name="description" content="{{ page.description | escape }}">
@@ -92,7 +93,10 @@
     {% assign source = 'https://x.com/eladgil/status/2133665154470683001' %}
     <header class="mast">
         <a href="/">← {% if page.lang == 'en' %}Blog{% else %}博客{% endif %}</a>
-        <time datetime="2026-12-19">{% if page.lang == 'en' %}19 December 2026{% else %}2026 年 12 月 19 日{% endif %}</time>
+        <span class="post-meta">
+            <time datetime="2026-12-19">{% if page.lang == 'en' %}19 December 2026{% else %}2026 年 12 月 19 日{% endif %}</time>
+            {% include views.html %}
+        </span>
         <div class="languages">
             <a lang="en" hreflang="en" href="{{ article_url }}"{% if page.lang == 'en' %} aria-current="page"{% endif %}>English</a>
             <a lang="zh-Hans" hreflang="zh-Hans" href="{{ article_url }}zh/"{% if page.lang == 'zh-Hans' %} aria-current="page"{% endif %}>中文</a>
